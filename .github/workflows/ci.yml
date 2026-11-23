@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  qualite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Installation
+        run: pip install -r requirements.txt && pip install -e .
+      - name: Ruff
+        run: ruff check src app tests
+      - name: Cohérence du pipeline DVC
+        run: dvc dag
+      # Les données brutes ne sont pas dans Git. Si un remote DVC accessible est configuré
+      # (secret DVC_REMOTE_URL), on les récupère pour exécuter tous les tests ; sinon les tests
+      # qui dépendent des données sont ignorés (skip) et seuls les tests unitaires tournent.
+      - name: Données (optionnel)
+        if: ${{ env.DVC_REMOTE_URL != '' }}
+        env:
+          DVC_REMOTE_URL: ${{ secrets.DVC_REMOTE_URL }}
+        run: |
+          dvc remote add -d -f ci "$DVC_REMOTE_URL"
+          dvc pull
+      - name: Tests
+        run: pytest -q
