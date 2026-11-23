@@ -1,0 +1,498 @@
+schema: '2.0'
+stages:
+  ingest:
+    cmd: python -m secal.ingest
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: 09494326885c6b5d904b1b901998d454.dir
+      size: 32442371
+      nfiles: 15
+    - path: src/secal/config.py
+      hash: md5
+      md5: 31e292fbb0e2d06671f9bae7ceb5ebd0
+      size: 1283
+    - path: src/secal/ingest.py
+      hash: md5
+      md5: a0ca58bec6caad212bb713ad853aade1
+      size: 6985
+    params:
+      params.yaml:
+        donnees:
+          premiere_annee: 2014
+          pays: Burkina Faso
+          dates_analyse:
+            mars: 3
+            novembre: 11
+          harmonisation_regions:
+            Boucle Du Mouhoun: Boucle du Mouhoun
+          alias_provinces:
+            kourittenga: kouritenga
+            komandjari: komonjdjari
+        variables.cereales:
+          mil:
+          - Millet
+          sorgho:
+          - Sorghum (white)
+          - Sorghum (local)
+          - Sorghum
+          mais:
+          - Maize (white)
+          - Maize
+    outs:
+    - path: data/interim
+      hash: md5
+      md5: 662187b3e2bd85d34f62b9274646044a.dir
+      size: 2098589
+      nfiles: 8
+  build_panel:
+    cmd: python -m secal.build_panel
+    deps:
+    - path: data/interim
+      hash: md5
+      md5: 662187b3e2bd85d34f62b9274646044a.dir
+      size: 2098589
+      nfiles: 8
+    - path: src/secal/build_panel.py
+      hash: md5
+      md5: 8846cdcf5f6c90a53f21af8b01e2e84b
+      size: 5171
+    params:
+      params.yaml:
+        cible:
+          seuil_part35: 0.2
+          tolerance: 1e-05
+          regle: part20
+          nom: entree_suivant
+        donnees:
+          premiere_annee: 2014
+          pays: Burkina Faso
+          dates_analyse:
+            mars: 3
+            novembre: 11
+          harmonisation_regions:
+            Boucle Du Mouhoun: Boucle du Mouhoun
+          alias_provinces:
+            kourittenga: kouritenga
+            komandjari: komonjdjari
+        interpretation.zone_insecurite:
+          periode:
+          - 2018
+          - 2020
+          critere: mediane
+        variables.fenetre_prix_mois: 3
+        variables.fenetres_conflit_mois:
+        - 3
+        - 12
+    outs:
+    - path: data/processed/panel.csv
+      hash: md5
+      md5: 3aa4198069837b0832783a0de44dc829
+      size: 309270
+    - path: data/processed/zone_insecurite.csv
+      hash: md5
+      md5: eed6bcf5cc44bf80964c70ca1dda47e3
+      size: 773
+  train:
+    cmd: python -m secal.train
+    deps:
+    - path: data/processed/panel.csv
+      hash: md5
+      md5: 3aa4198069837b0832783a0de44dc829
+      size: 309270
+    - path: src/secal/modeling.py
+      hash: md5
+      md5: e6fedadcdac6e297b2998431265c288a
+      size: 7884
+    - path: src/secal/train.py
+      hash: md5
+      md5: 298e56f1ddf18108b15ab9918a30fa07
+      size: 771
+    params:
+      params.yaml:
+        cible:
+          seuil_part35: 0.2
+          tolerance: 1e-05
+          regle: part20
+          nom: entree_suivant
+        modeles:
+          logit:
+            C:
+            - 0.1
+            - 1.0
+          rf:
+            n_estimators: 300
+            max_depth:
+            - 3
+            - 5
+            min_samples_leaf:
+            - 3
+            - 10
+            max_features:
+            - sqrt
+            - 0.5
+          xgb:
+            n_estimators:
+            - 150
+            - 300
+            max_depth:
+            - 2
+            - 3
+            learning_rate:
+            - 0.05
+            - 0.1
+            min_child_weight:
+            - 1
+            - 5
+        seed: 42
+        validation.plis_internes: 3
+        validation.theta: 0.5
+        variables:
+          etat:
+          - part35
+          - part35_lag1
+          climat:
+          - pluie_anomalie_jjas
+          - pluie_anomalie_jj
+          - ndvi_anomalie_as
+          marches:
+          - var_prix_mil
+          - var_prix_sorgho
+          - var_prix_mais
+          securite:
+          - violence_evenements_3m
+          - violence_victimes_3m
+          - violence_evenements_12m
+          - violence_victimes_12m
+          - civils_evenements_3m
+          - civils_victimes_3m
+          - civils_evenements_12m
+          - civils_victimes_12m
+          cycle: true
+          fenetre_prix_mois: 3
+          prix_2014: manquant
+          fenetres_conflit_mois:
+          - 3
+          - 12
+          cereales:
+            mil:
+            - Millet
+            sorgho:
+            - Sorghum (white)
+            - Sorghum (local)
+            - Sorghum
+            mais:
+            - Maize (white)
+            - Maize
+    outs:
+    - path: models
+      hash: md5
+      md5: 7617269b38ea8e28520fdf4567fd1379.dir
+      size: 944521
+      nfiles: 4
+  evaluate:
+    cmd: python -m secal.evaluate
+    deps:
+    - path: data/interim/ch_projection.csv
+      hash: md5
+      md5: 2c3c5ca4ec4ee7248955eeed57879b39
+      size: 14203
+    - path: data/interim/ch_soudure.csv
+      hash: md5
+      md5: a56351d2ae9b00f3657f58982ead8b6a
+      size: 1453
+    - path: data/processed/panel.csv
+      hash: md5
+      md5: 3aa4198069837b0832783a0de44dc829
+      size: 309270
+    - path: data/processed/zone_insecurite.csv
+      hash: md5
+      md5: eed6bcf5cc44bf80964c70ca1dda47e3
+      size: 773
+    - path: models
+      hash: md5
+      md5: 7617269b38ea8e28520fdf4567fd1379.dir
+      size: 944521
+      nfiles: 4
+    - path: src/secal/evaluate.py
+      hash: md5
+      md5: 086bd29c6e574bb7c6b0965c2827ed22
+      size: 18175
+    - path: src/secal/modeling.py
+      hash: md5
+      md5: e6fedadcdac6e297b2998431265c288a
+      size: 7884
+    - path: src/secal/stats.py
+      hash: md5
+      md5: adc69c75ed5cbb20069a331b8f63749a
+      size: 1615
+    params:
+      params.yaml:
+        cible:
+          seuil_part35: 0.2
+          tolerance: 1e-05
+          regle: part20
+          nom: entree_suivant
+        deploiement:
+          modele: rf
+        interpretation:
+          zone_insecurite:
+            periode:
+            - 2018
+            - 2020
+            critere: mediane
+          ancienne_zone:
+          - Sahel
+          - Nord
+          - Est
+          - Centre-Nord
+          annee_rupture: 2019
+        modeles:
+          logit:
+            C:
+            - 0.1
+            - 1.0
+          rf:
+            n_estimators: 300
+            max_depth:
+            - 3
+            - 5
+            min_samples_leaf:
+            - 3
+            - 10
+            max_features:
+            - sqrt
+            - 0.5
+          xgb:
+            n_estimators:
+            - 150
+            - 300
+            max_depth:
+            - 2
+            - 3
+            learning_rate:
+            - 0.05
+            - 0.1
+            min_child_weight:
+            - 1
+            - 5
+        seed: 42
+        validation:
+          temporelle: glissante
+          fin_entrainement_fixe: 2020
+          fin_test: 2023
+          plis_internes: 3
+          naive_plis: 5
+          theta: 0.5
+          bootstrap: 2000
+          permutations: 20
+        variables:
+          etat:
+          - part35
+          - part35_lag1
+          climat:
+          - pluie_anomalie_jjas
+          - pluie_anomalie_jj
+          - ndvi_anomalie_as
+          marches:
+          - var_prix_mil
+          - var_prix_sorgho
+          - var_prix_mais
+          securite:
+          - violence_evenements_3m
+          - violence_victimes_3m
+          - violence_evenements_12m
+          - violence_victimes_12m
+          - civils_evenements_3m
+          - civils_victimes_3m
+          - civils_evenements_12m
+          - civils_victimes_12m
+          cycle: true
+          fenetre_prix_mois: 3
+          prix_2014: manquant
+          fenetres_conflit_mois:
+          - 3
+          - 12
+          cereales:
+            mil:
+            - Millet
+            sorgho:
+            - Sorghum (white)
+            - Sorghum (local)
+            - Sorghum
+            mais:
+            - Maize (white)
+            - Maize
+    outs:
+    - path: MODEL_CARD.md
+      hash: md5
+      md5: e90a385b1e922644f7db5ed4d1cb7611
+      size: 2091
+    - path: reports/metrics.json
+      hash: md5
+      md5: f55f86be0dfa7e0c896f07dcf7af9f1f
+      size: 371
+    - path: reports/predictions_test.csv
+      hash: md5
+      md5: 5a6ef81acf514ac9b5bd097a9f7bf74d
+      size: 31159
+    - path: reports/prevision_prospective.csv
+      hash: md5
+      md5: 09d6d5de77992cee0252b45815e51a71
+      size: 2677
+    - path: reports/resultats.json
+      hash: md5
+      md5: aafc8e140845ad89e6813ea663c40060
+      size: 14243
+    - path: reports/shap.npz
+      hash: md5
+      md5: bae9ed4995cd6221f71f239389f14675
+      size: 137692
+    - path: reports/shap_blocs.csv
+      hash: md5
+      md5: 0f37a00a27eae1d4e2594aea8cc5172c
+      size: 165429
+  robustesse:
+    cmd: python -m secal.robustesse
+    deps:
+    - path: data/processed/panel.csv
+      hash: md5
+      md5: 3aa4198069837b0832783a0de44dc829
+      size: 309270
+    - path: src/secal/modeling.py
+      hash: md5
+      md5: e6fedadcdac6e297b2998431265c288a
+      size: 7884
+    - path: src/secal/robustesse.py
+      hash: md5
+      md5: 4af4dda73a4ea10c230eb7a9e91ed6bd
+      size: 2149
+    - path: src/secal/stats.py
+      hash: md5
+      md5: adc69c75ed5cbb20069a331b8f63749a
+      size: 1615
+    params:
+      params.yaml:
+        cible:
+          seuil_part35: 0.2
+          tolerance: 1e-05
+          regle: part20
+          nom: entree_suivant
+        modeles:
+          logit:
+            C:
+            - 0.1
+            - 1.0
+          rf:
+            n_estimators: 300
+            max_depth:
+            - 3
+            - 5
+            min_samples_leaf:
+            - 3
+            - 10
+            max_features:
+            - sqrt
+            - 0.5
+          xgb:
+            n_estimators:
+            - 150
+            - 300
+            max_depth:
+            - 2
+            - 3
+            learning_rate:
+            - 0.05
+            - 0.1
+            min_child_weight:
+            - 1
+            - 5
+        seed: 42
+        validation:
+          temporelle: glissante
+          fin_entrainement_fixe: 2020
+          fin_test: 2023
+          plis_internes: 3
+          naive_plis: 5
+          theta: 0.5
+          bootstrap: 2000
+          permutations: 20
+        variables:
+          etat:
+          - part35
+          - part35_lag1
+          climat:
+          - pluie_anomalie_jjas
+          - pluie_anomalie_jj
+          - ndvi_anomalie_as
+          marches:
+          - var_prix_mil
+          - var_prix_sorgho
+          - var_prix_mais
+          securite:
+          - violence_evenements_3m
+          - violence_victimes_3m
+          - violence_evenements_12m
+          - violence_victimes_12m
+          - civils_evenements_3m
+          - civils_victimes_3m
+          - civils_evenements_12m
+          - civils_victimes_12m
+          cycle: true
+          fenetre_prix_mois: 3
+          prix_2014: manquant
+          fenetres_conflit_mois:
+          - 3
+          - 12
+          cereales:
+            mil:
+            - Millet
+            sorgho:
+            - Sorghum (white)
+            - Sorghum (local)
+            - Sorghum
+            mais:
+            - Maize (white)
+            - Maize
+    outs:
+    - path: reports/robustesse.json
+      hash: md5
+      md5: 3e7efe17727438b1aae1b0edf8fc07ed
+      size: 2214
+  figures:
+    cmd: python -m secal.figures
+    deps:
+    - path: data/processed/panel.csv
+      hash: md5
+      md5: 3aa4198069837b0832783a0de44dc829
+      size: 309270
+    - path: data/processed/zone_insecurite.csv
+      hash: md5
+      md5: eed6bcf5cc44bf80964c70ca1dda47e3
+      size: 773
+    - path: reports/predictions_test.csv
+      hash: md5
+      md5: 5a6ef81acf514ac9b5bd097a9f7bf74d
+      size: 31159
+    - path: reports/prevision_prospective.csv
+      hash: md5
+      md5: 09d6d5de77992cee0252b45815e51a71
+      size: 2677
+    - path: reports/resultats.json
+      hash: md5
+      md5: aafc8e140845ad89e6813ea663c40060
+      size: 14243
+    - path: reports/shap.npz
+      hash: md5
+      md5: bae9ed4995cd6221f71f239389f14675
+      size: 137692
+    - path: src/secal/figures.py
+      hash: md5
+      md5: c81de0bdc7e24311a3680fd87e23c2d4
+      size: 14444
+    outs:
+    - path: reports/figures
+      hash: md5
+      md5: 39c5f32a9af39a56fc68473a409d2dea.dir
+      size: 993174
+      nfiles: 11
