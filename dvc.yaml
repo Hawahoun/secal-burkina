@@ -1,0 +1,104 @@
+stages:
+  ingest:
+    cmd: python -m secal.ingest
+    deps:
+      - data/raw
+      - src/secal/ingest.py
+      - src/secal/config.py
+    params:
+      - donnees
+      - variables.cereales
+    outs:
+      - data/interim
+
+  build_panel:
+    cmd: python -m secal.build_panel
+    deps:
+      - data/interim
+      - src/secal/build_panel.py
+    params:
+      - donnees
+      - cible
+      - variables.fenetre_prix_mois
+      - variables.fenetres_conflit_mois
+      - interpretation.zone_insecurite
+    outs:
+      - data/processed/panel.csv
+      - data/processed/zone_insecurite.csv
+
+  train:
+    cmd: python -m secal.train
+    deps:
+      - data/processed/panel.csv
+      - src/secal/train.py
+      - src/secal/modeling.py
+    params:
+      - seed
+      - cible
+      - variables
+      - validation.plis_internes
+      - validation.theta
+      - modeles
+    outs:
+      - models
+
+  evaluate:
+    cmd: python -m secal.evaluate
+    deps:
+      - data/processed/panel.csv
+      - data/processed/zone_insecurite.csv
+      - data/interim/ch_projection.csv
+      - data/interim/ch_soudure.csv
+      - models
+      - src/secal/evaluate.py
+      - src/secal/modeling.py
+      - src/secal/stats.py
+    params:
+      - seed
+      - cible
+      - variables
+      - validation
+      - modeles
+      - interpretation
+      - deploiement
+    outs:
+      - reports/resultats.json
+      - reports/predictions_test.csv
+      - reports/prevision_prospective.csv
+      - reports/shap.npz
+      - reports/shap_blocs.csv
+      - MODEL_CARD.md:
+          cache: false
+    metrics:
+      - reports/metrics.json:
+          cache: false
+
+  robustesse:
+    cmd: python -m secal.robustesse
+    deps:
+      - data/processed/panel.csv
+      - src/secal/robustesse.py
+      - src/secal/modeling.py
+      - src/secal/stats.py
+    params:
+      - seed
+      - cible
+      - variables
+      - validation
+      - modeles
+    metrics:
+      - reports/robustesse.json:
+          cache: false
+
+  figures:
+    cmd: python -m secal.figures
+    deps:
+      - reports/resultats.json
+      - reports/predictions_test.csv
+      - reports/prevision_prospective.csv
+      - reports/shap.npz
+      - data/processed/panel.csv
+      - data/processed/zone_insecurite.csv
+      - src/secal/figures.py
+    outs:
+      - reports/figures
