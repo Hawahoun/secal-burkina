@@ -1,0 +1,65 @@
+# Paramètres du pipeline secal-burkina (version v1.1)
+# Prévision de l'entrée en crise alimentaire (Cadre Harmonisé, phase 3+) par province, Burkina Faso.
+# Toutes les valeurs utilisées par le code sont lues ici : aucune n'est codée en dur dans src/secal.
+
+seed: 42
+
+donnees:
+  premiere_annee: 2014
+  pays: Burkina Faso
+  dates_analyse: {mars: 3, novembre: 11}            # mois conventionnel de chaque cycle du Cadre Harmonisé
+  harmonisation_regions:                            # 14 libellés dans le CH brut -> 13 régions
+    "Boucle Du Mouhoun": "Boucle du Mouhoun"
+  alias_provinces:                                  # noms ACLED / PAM normalisés -> noms du CH
+    kourittenga: kouritenga
+    komandjari: komonjdjari
+
+cible:
+  seuil_part35: 0.20        # crise si au moins 20 % de la population est en phase 3 à 5 (seule définition)
+  tolerance: 1.0e-5         # tolérance d'arrondi (populations entières publiées par le CH)
+  regle: part20             # part20 (principale) | part20_stricte | phasemax (robustesse)
+  nom: entree_suivant       # entree_suivant (principale) | entree_2cycles | crise_suivant
+
+variables:
+  etat: [part35, part35_lag1]
+  climat: [pluie_anomalie_jjas, pluie_anomalie_jj, ndvi_anomalie_as]
+  marches: [var_prix_mil, var_prix_sorgho, var_prix_mais]
+  securite:
+    - violence_evenements_3m
+    - violence_victimes_3m
+    - violence_evenements_12m
+    - violence_victimes_12m
+    - civils_evenements_3m
+    - civils_victimes_3m
+    - civils_evenements_12m
+    - civils_victimes_12m
+  cycle: true               # ajoute cycle_mars (1 = mars, 0 = novembre)
+  fenetre_prix_mois: 3      # prix moyens des 3 mois précédant la date d'analyse
+  prix_2014: manquant       # manquant | conserve : 67 % des prix de 2014 reprennent la moyenne nationale
+  fenetres_conflit_mois: [3, 12]
+  cereales: {mil: [Millet], sorgho: ["Sorghum (white)", "Sorghum (local)", Sorghum], mais: ["Maize (white)", Maize]}
+
+validation:
+  temporelle: glissante     # glissante (principale) | fixe (comparaison)
+  fin_entrainement_fixe: 2020
+  fin_test: 2023            # cycles de test mars 2021 -> novembre 2023 (cibles jusqu'en mars 2024)
+  plis_internes: 3          # validation interne groupée par province
+  naive_plis: 5
+  theta: 0.5                # poids des crises manquées dans la fonction de perte de Sarlin
+  bootstrap: 2000
+  permutations: 20
+
+modeles:
+  logit: {C: [0.1, 1.0]}
+  rf: {n_estimators: 300, max_depth: [3, 5], min_samples_leaf: [3, 10], max_features: [sqrt, 0.5]}
+  xgb: {n_estimators: [150, 300], max_depth: [2, 3], learning_rate: [0.05, 0.1], min_child_weight: [1, 5]}
+
+interpretation:
+  zone_insecurite: {periode: [2018, 2020], critere: mediane}   # H3 : violence politique ACLED
+  ancienne_zone: [Sahel, Nord, Est, Centre-Nord]                # comparaison avec la définition du protocole initial
+  annee_rupture: 2019
+
+deploiement:
+  modele: rf
+  # GO si : (1) borne inférieure de l'IC à 95 % de la PR-AUC > fréquence des entrées en crise du test,
+  #         (2) PR-AUC au moins égale à celle de la persistance.
