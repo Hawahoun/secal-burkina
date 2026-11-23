@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Si vous utilisez ce code, merci de citer le mémoire associé."
+title: "secal-burkina : prévision des entrées en crise alimentaire par province au Burkina Faso"
+version: 1.1.0
+date-released: 2026-11-23
+license: MIT
+authors:
+  - family-names: BICABA
+    given-names: H. Pauline
+preferred-citation:
+  type: thesis
+  thesis-type: "Mémoire de Master (Fouille de Données et Intelligence Artificielle)"
+  title: "Prévision précoce de la dégradation de la sécurité alimentaire à l'échelle provinciale au Burkina Faso par apprentissage automatique interprétable à partir de données climatiques, de marché et sécuritaires (2014-2024)"
+  authors:
+    - family-names: BICABA
+      given-names: H. Pauline
+  institution:
+    name: "Université Virtuelle du Burkina Faso"
+  year: 2026
