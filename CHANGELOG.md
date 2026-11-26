@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 1.2.0 — 2026-11-26
+
+Version correspondant au mémoire final, après les observations du rapporteur. Données, modèles et résultats inchangés par rapport à la 1.1.0.
+
+- `docs/NOTATIONS.md` : notations et formules du chapitre 3 du mémoire, avec leur origine et la fonction du code qui les implémente.
+- Test `test_cycles_manquants` : 45 provinces × 21 cycles = 945, les deux seuls province-cycles absents sont ceux de la Léraba en 2017 (943 observations).
+- Fiche du modèle régénérée en version 1.2.0.
+
 ## 1.1.0 — 2026-11-23
 
 Version correspondant au mémoire v1.1 (prise en compte des observations du rapporteur).

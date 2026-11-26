@@ -2,9 +2,9 @@
 
 Prévision précoce des **entrées en crise alimentaire** (part de la population en phase 3-5 du Cadre Harmonisé ≥ 20 %) au cycle suivant, pour les 45 provinces du Burkina Faso, à partir de données climatiques, de marché et sécuritaires (2014-2024).
 
-Code source du mémoire de Master *Fouille de Données et Intelligence Artificielle* (UV-BF) de H. Pauline BICABA, **version 1.1**.
+Code source du mémoire de Master *Fouille de Données et Intelligence Artificielle* (UV-BF) de H. Pauline BICABA, **version 1.2**.
 
-## Résultats de référence (v1.1)
+## Résultats de référence (v1.1, inchangés en v1.2)
 
 | | Valeur |
 |---|---|
@@ -36,6 +36,7 @@ src/secal/
   figures.py             figures du mémoire → reports/figures/
 app/api.py               API REST (FastAPI)
 app/dashboard.py         tableau de bord (Streamlit)
+docs/NOTATIONS.md        notations et formules du mémoire, reliées au code
 tests/                   intégrité du panel, absence de fuite, fonctions, API
 ```
 
@@ -82,10 +83,11 @@ Les variables non fournies sont imputées par la médiane d'entraînement. Le mo
 | Étiquette | Contenu |
 |---|---|
 | `donnees-2026-10` | instantané des données brutes (ACLED au 28 oct. 2026) |
-| `v1.1` | code et résultats correspondant au mémoire v1.1 |
+| `v1.1` | code et résultats révisés après relecture du protocole |
+| `v1.2` | version finale du mémoire (notations documentées, résultats identiques à la v1.1) |
 | `modele-v1.1` | modèle déployé (models/rf.joblib dans le cache DVC) |
 
-`git checkout v1.1 && dvc checkout` restaure exactement le code, les données et les modèles de cette version.
+`git checkout v1.2 && dvc checkout` restaure exactement le code, les données et les modèles de cette version.
 
 ## Licence
 
