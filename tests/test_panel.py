@@ -1,5 +1,6 @@
 """Intégrité du panel reconstruit depuis les données brutes."""
 import numpy as np
+import pandas as pd
 
 
 def test_dimensions(panel):
@@ -7,6 +8,17 @@ def test_dimensions(panel):
     assert panel.province.nunique() == 45
     assert panel.region.nunique() == 13
     assert not panel.duplicated(["province", "annee", "cycle"]).any()
+
+
+def test_cycles_manquants(panel):
+    """45 provinces × 21 cycles = 945 ; la Léraba n'est pas analysée par le CH aux deux cycles de 2017."""
+    assert panel.groupby(["annee", "cycle"]).ngroups == 21
+    complet = pd.MultiIndex.from_product([sorted(panel.province.unique()),
+                                          sorted(set(zip(panel.annee, panel.cycle)))])
+    obs = set(zip(panel.province, zip(panel.annee, panel.cycle)))
+    manquants = {(pr, c) for pr, c in complet if (pr, c) not in obs}
+    assert len(complet) == 945
+    assert manquants == {("Leraba", (2017, "mars")), ("Leraba", (2017, "novembre"))}
 
 
 def test_regions_harmonisees(panel):
