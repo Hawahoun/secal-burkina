@@ -326,7 +326,7 @@ stages:
     outs:
     - path: MODEL_CARD.md
       hash: md5
-      md5: e90a385b1e922644f7db5ed4d1cb7611
+      md5: ec27ea4fdfcd8d700a228964bac943a6
       size: 2091
     - path: reports/metrics.json
       hash: md5
@@ -334,16 +334,16 @@ stages:
       size: 371
     - path: reports/predictions_test.csv
       hash: md5
-      md5: 5a6ef81acf514ac9b5bd097a9f7bf74d
-      size: 31159
+      md5: 180941219ce266b6b1674f55e6d17215
+      size: 31152
     - path: reports/prevision_prospective.csv
       hash: md5
-      md5: 09d6d5de77992cee0252b45815e51a71
-      size: 2677
+      md5: 59dfe1e0b4b72ae1d653edf73b6c1ba1
+      size: 2681
     - path: reports/resultats.json
       hash: md5
-      md5: aafc8e140845ad89e6813ea663c40060
-      size: 14243
+      md5: 3cb6713f70e7c5a9641e717220c18698
+      size: 14247
     - path: reports/shap.npz
       hash: md5
       md5: bae9ed4995cd6221f71f239389f14675
@@ -472,16 +472,16 @@ stages:
       size: 773
     - path: reports/predictions_test.csv
       hash: md5
-      md5: 5a6ef81acf514ac9b5bd097a9f7bf74d
-      size: 31159
+      md5: 180941219ce266b6b1674f55e6d17215
+      size: 31152
     - path: reports/prevision_prospective.csv
       hash: md5
-      md5: 09d6d5de77992cee0252b45815e51a71
-      size: 2677
+      md5: 59dfe1e0b4b72ae1d653edf73b6c1ba1
+      size: 2681
     - path: reports/resultats.json
       hash: md5
-      md5: aafc8e140845ad89e6813ea663c40060
-      size: 14243
+      md5: 3cb6713f70e7c5a9641e717220c18698
+      size: 14247
     - path: reports/shap.npz
       hash: md5
       md5: bae9ed4995cd6221f71f239389f14675
@@ -493,6 +493,6 @@ stages:
     outs:
     - path: reports/figures
       hash: md5
-      md5: 39c5f32a9af39a56fc68473a409d2dea.dir
-      size: 993174
+      md5: 003989ce79743d1d88d8d581dc3e61cc.dir
+      size: 993533
       nfiles: 11

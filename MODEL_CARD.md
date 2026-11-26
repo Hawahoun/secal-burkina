@@ -1,6 +1,6 @@
 # Fiche du modèle : forêt aléatoire d'alerte précoce (secal-burkina)
 
-*Générée par `dvc repro` (étape evaluate) – version 1.1.0, 2026-11-23.*
+*Générée par `dvc repro` (étape evaluate) – version 1.2.0, 2026-11-26.*
 
 ## Usage prévu
 Classer les provinces du Burkina Faso selon leur risque d'**entrée en crise** (au moins 20 % de la population en
