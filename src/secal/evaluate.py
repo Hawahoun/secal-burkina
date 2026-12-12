@@ -138,6 +138,22 @@ def main() -> None:
     al = scm["rf"] >= runs["rf"]["tau"][mm]
     T9["rf"].update(det=int((al & (ym == 1)).sum()), alerts=int(al.sum()))
     T9.update(n=int(mm.sum()), e=int(ym.sum()))
+    # À budget d'alertes égal : autant de signaux que la projection du CH, attribués aux scores les plus élevés,
+    # soit sur l'ensemble des cycles de mars, soit cycle par cycle (nombre de signaux de la projection à chaque cycle).
+    k = T9["proj"]["alerts"]
+    cyc = rm.annee.values[mm]
+    top = lambda sc, n, sel: np.argsort(-sc[sel], kind="stable")[:n]  # noqa: E731
+    bud = {"k": k}
+    for nom in ("rf", "pers"):
+        det_g = int(ym[top(scm[nom], k, slice(None))].sum())
+        det_c = 0
+        for a in np.unique(cyc):
+            sel = np.where(cyc == a)[0]
+            n_a = int((scm["proj"][sel] >= seuil).sum())
+            det_c += int(ym[sel][top(scm[nom], n_a, sel)].sum())
+        bud[nom] = dict(det=det_g, prec=det_g / k, det_par_cycle=det_c)
+    bud["proj"] = dict(det=T9["proj"]["det"], prec=T9["proj"]["det"] / k)
+    T9["budget"] = bud
     T9["d_rf_proj"] = dict(est=T9["rf"]["ap"] - T9["proj"]["ap"], ci=ci(bm["rf"] - bm["proj"]),
                            pos=float(((bm["rf"] - bm["proj"]) > 0).mean()))
     T9["d_pers_proj"] = dict(est=T9["pers"]["ap"] - T9["proj"]["ap"], ci=ci(bm["pers"] - bm["proj"]))
