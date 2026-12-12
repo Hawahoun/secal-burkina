@@ -1,0 +1,5 @@
+outs:
+- md5: b3a8540aedbd153557cb43c52371050d
+  size: 2427455
+  hash: md5
+  path: provinces_gadm.geojson

@@ -216,8 +216,8 @@ stages:
       nfiles: 4
     - path: src/secal/evaluate.py
       hash: md5
-      md5: 086bd29c6e574bb7c6b0965c2827ed22
-      size: 18175
+      md5: cbd0df6ba35e08c01fcd6fa9bce8de5d
+      size: 19049
     - path: src/secal/modeling.py
       hash: md5
       md5: e6fedadcdac6e297b2998431265c288a
@@ -326,24 +326,24 @@ stages:
     outs:
     - path: MODEL_CARD.md
       hash: md5
-      md5: ec27ea4fdfcd8d700a228964bac943a6
+      md5: 76d439c9dd3f7371bd8c5239a07c4250
       size: 2091
     - path: reports/metrics.json
       hash: md5
-      md5: f55f86be0dfa7e0c896f07dcf7af9f1f
+      md5: eb963e978164ea97f9cae9c8ba2cf01e
       size: 371
     - path: reports/predictions_test.csv
       hash: md5
-      md5: 180941219ce266b6b1674f55e6d17215
-      size: 31152
+      md5: eafdbe7f787e00b015ba0f4374e6f9ff
+      size: 31188
     - path: reports/prevision_prospective.csv
       hash: md5
-      md5: 59dfe1e0b4b72ae1d653edf73b6c1ba1
-      size: 2681
+      md5: 1017fbe123f668a7ee0e45def6fd5f00
+      size: 2680
     - path: reports/resultats.json
       hash: md5
-      md5: 3cb6713f70e7c5a9641e717220c18698
-      size: 14247
+      md5: e07cc68c458ba73c909be9c1f360bdd2
+      size: 14518
     - path: reports/shap.npz
       hash: md5
       md5: bae9ed4995cd6221f71f239389f14675
@@ -462,6 +462,10 @@ stages:
   figures:
     cmd: python -m secal.figures
     deps:
+    - path: data/geo/provinces_gadm.geojson
+      hash: md5
+      md5: b3a8540aedbd153557cb43c52371050d
+      size: 2427455
     - path: data/processed/panel.csv
       hash: md5
       md5: 3aa4198069837b0832783a0de44dc829
@@ -472,27 +476,27 @@ stages:
       size: 773
     - path: reports/predictions_test.csv
       hash: md5
-      md5: 180941219ce266b6b1674f55e6d17215
-      size: 31152
+      md5: eafdbe7f787e00b015ba0f4374e6f9ff
+      size: 31188
     - path: reports/prevision_prospective.csv
       hash: md5
-      md5: 59dfe1e0b4b72ae1d653edf73b6c1ba1
-      size: 2681
+      md5: 1017fbe123f668a7ee0e45def6fd5f00
+      size: 2680
     - path: reports/resultats.json
       hash: md5
-      md5: 3cb6713f70e7c5a9641e717220c18698
-      size: 14247
+      md5: e07cc68c458ba73c909be9c1f360bdd2
+      size: 14518
     - path: reports/shap.npz
       hash: md5
       md5: bae9ed4995cd6221f71f239389f14675
       size: 137692
     - path: src/secal/figures.py
       hash: md5
-      md5: c81de0bdc7e24311a3680fd87e23c2d4
-      size: 14444
+      md5: e2e9179ba8cfd15d159e44a854ed4f80
+      size: 18681
     outs:
     - path: reports/figures
       hash: md5
-      md5: 003989ce79743d1d88d8d581dc3e61cc.dir
-      size: 993533
+      md5: 0502b69f74c18f855419e6fce5b116bc.dir
+      size: 1118128
       nfiles: 11

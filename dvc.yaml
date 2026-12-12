@@ -100,5 +100,6 @@ stages:
       - data/processed/panel.csv
       - data/processed/zone_insecurite.csv
       - src/secal/figures.py
+      - data/geo/provinces_gadm.geojson
     outs:
       - reports/figures

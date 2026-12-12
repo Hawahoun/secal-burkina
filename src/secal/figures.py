@@ -40,6 +40,86 @@ CHEF = {"Bale": "Boromo", "Banwa": "Solenzo", "Mouhoun": "Dedougou", "Kadiogo": 
         "Tapoa": "Diapaga", "Loroum": "Titao", "Passore": "Yako", "Yatenga": "Ouahigouya", "Zondoma": "Goursi"}
 
 
+GEO = RAW.parent / "geo" / "provinces_gadm.geojson"
+ALIAS_GADM = {"komandjoari": "Komonjdjari"}
+
+
+def _norm(x: str) -> str:
+    import unicodedata
+    x = unicodedata.normalize("NFKD", x)
+    return "".join(c for c in x if not unicodedata.combining(c)).lower().replace("-", "").replace(" ", "")
+
+
+def contours() -> dict:
+    """Polygones des 45 provinces (GADM), indexés par le nom de province du panel."""
+    if not GEO.exists():
+        return {}
+    g = json.load(open(GEO, encoding="utf-8"))
+    noms = {_norm(pr): pr for pr in CHEF}
+    out = {}
+    for f in g["features"]:
+        n = _norm(f["properties"]["NAME_2"])
+        pr = ALIAS_GADM.get(n) or noms.get(n)
+        geom = f["geometry"]
+        polys = geom["coordinates"] if geom["type"] == "MultiPolygon" else [geom["coordinates"]]
+        out[pr] = [np.asarray(poly[0]) for poly in polys]
+    return out
+
+
+def centre(rings) -> tuple:
+    """Point d'étiquette : centre de gravité du plus grand anneau."""
+    r = max(rings, key=len)
+    x, y = r[:, 0], r[:, 1]
+    a = x[:-1] * y[1:] - x[1:] * y[:-1]
+    A = a.sum() / 2
+    return (((x[:-1] + x[1:]) * a).sum() / (6 * A), ((y[:-1] + y[1:]) * a).sum() / (6 * A))
+
+
+def carte(ax, POLY, valeurs: dict, cmap, vmin, vmax, vide="#eeeeee"):
+    """Carte choroplèthe : provinces colorées selon valeurs, les autres en gris clair."""
+    from matplotlib.collections import PolyCollection
+    cm = plt.get_cmap(cmap)
+    for pr, rings in POLY.items():
+        v_ = valeurs.get(pr)
+        fc = vide if v_ is None or np.isnan(v_) else cm((v_ - vmin) / (vmax - vmin))
+        ax.add_collection(PolyCollection(rings, facecolors=[fc] * len(rings), edgecolors="#666666", linewidths=.35))
+    ax.autoscale_view()
+    ax.set_aspect("equal")
+    ax.set_xticks([])
+    ax.set_yticks([])
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    sm = plt.cm.ScalarMappable(cmap=cm, norm=plt.Normalize(vmin, vmax))
+    return sm
+
+
+def etiquettes(ax, pts: dict, textes: dict, fs=5.6):
+    """Étiquettes avec halo blanc, déplacées si elles chevauchent une étiquette déjà placée (algorithme glouton)."""
+    import matplotlib.patheffects as pe
+    fig = ax.figure
+    bb = ax.get_position()
+    x0, x1 = ax.get_xlim()
+    y0, y1 = ax.get_ylim()
+    ux = (x1 - x0) / (bb.width * fig.get_figwidth())     # degrés par pouce
+    uy = (y1 - y0) / (bb.height * fig.get_figheight())
+    cw, ch = .55 * fs / 72 * ux, 1.5 * fs / 72 * uy         # largeur d'un caractère, hauteur d'une ligne
+    places = []
+    for pr, t in textes.items():
+        x, y = pts[pr]
+        w = cw * len(t) + cw
+        cands = [(0, 0)] + [(kx * w * .6, ky * ch) for r in (1, 2, 3) for kx, ky in
+                            [(0, r), (0, -r), (r, 0), (-r, 0), (r, r), (-r, r), (r, -r), (-r, -r)]]
+        for ox, oy in cands:
+            cx, cy = x + ox, y + oy
+            if all(abs(cx - px) > (w + pw) / 2 or abs(cy - py) > ch for px, py, pw in places):
+                break
+        places.append((cx, cy, w))
+        if (cx, cy) != (x, y):
+            ax.plot([x, cx], [y, cy], c="#333333", lw=.4, zorder=4)
+        ax.text(cx, cy, t, fontsize=fs, ha="center", va="center", zorder=5,
+                path_effects=[pe.withStroke(linewidth=1.8, foreground="white")])
+
+
 def coords() -> dict:
     cap = pd.read_excel(RAW / "limites_admin" / "bfa_admin_boundaries.xlsx", sheet_name="bfa_admincapitals")
     cap = cap[cap.adm_p_lvl == 2].assign(name=lambda d: d.name.str.strip()).set_index("name")[["x_coord", "y_coord"]]
@@ -76,23 +156,26 @@ def main() -> None:
     fig.savefig(FIGURES / "fig04_crises.png")
     plt.close()
 
-    # Figure 5
-    fig, axs = plt.subplots(1, 2, figsize=(6.8, 2.7), sharey=True)
+    # Figure 5 : carte choroplèthe (contours GADM) ; repli sur les chefs-lieux si le fond de carte est absent
+    POLY = contours()
     zmap = dict(zip(zone.province, zone.zone))
+    fig, axs = plt.subplots(1, 2, figsize=(7.2, 3.3))
     for ax, (lo, hi, t) in zip(axs, [(2014, 2018, "2014-2018"), (2019, 2024, "2019-2024")]):
         f = p[(p.annee >= lo) & (p.annee <= hi)].groupby("province").crise_ref.mean()
-        for pr, val in f.items():
-            x, y = XY[pr]
-            sc = ax.scatter(x, y, s=40 + 260 * val, c=[val], cmap="OrRd", vmin=0, vmax=1, edgecolor="k", linewidth=.5)
-            if zmap[pr] == 1:
-                ax.scatter(x, y, marker="x", s=14, c="k", linewidth=.7)
-            if hi == 2024 and val >= .5:
-                ax.annotate(pr, (x, y), xytext=(4, 3), textcoords="offset points", fontsize=6)
+        if POLY:
+            sm = carte(ax, POLY, f.to_dict(), "OrRd", 0, 1)
+            pts = {pr: centre(r) for pr, r in POLY.items()}
+            for pr in f.index:
+                if zmap[pr] == 1:
+                    ax.scatter(*pts[pr], marker="x", s=10, c="k", linewidth=.6, zorder=3)
+            if hi == 2024:
+                etiquettes(ax, pts, {pr: pr for pr in f[f >= .5].sort_values(ascending=False).index})
+        else:
+            for pr, val in f.items():
+                x, y = XY[pr]
+                sm = ax.scatter(x, y, s=40 + 260 * val, c=[val], cmap="OrRd", vmin=0, vmax=1, edgecolor="k", linewidth=.5)
         ax.set_title(t)
-        ax.set_xlabel("Longitude")
-        ax.grid(alpha=.3)
-    axs[0].set_ylabel("Latitude")
-    fig.colorbar(sc, ax=axs, fraction=.04).set_label("Part des cycles en crise")
+    fig.colorbar(sm, ax=axs, fraction=.03, pad=.02, shrink=.75).set_label("Part des cycles en crise")
     fig.savefig(FIGURES / "fig05_carte_crises.png")
     plt.close()
 
@@ -185,7 +268,7 @@ def main() -> None:
     ax1.barh([LAB.get(f, f) for f in imp.index], imp.values, color=[COL[blk(f)] for f in imp.index])
     ax1.tick_params(labelsize=6.5)
     ax1.set_xlabel("Moyenne de |SHAP|")
-    ax2 = fig.add_axes([0.72, 0.1, 0.26, 0.85])
+    ax2 = fig.add_axes([0.70, 0.1, 0.25, 0.85])
     plt.sca(ax2)
     top = imp.index[::-1][:8]
     ii = [feats.index(f) for f in top]
@@ -193,6 +276,11 @@ def main() -> None:
                       color_bar=False)
     ax2.tick_params(labelsize=6.5)
     ax2.set_xlabel("Valeur SHAP (probabilité)", fontsize=8)
+    cax = fig.add_axes([0.965, 0.25, 0.008, 0.55])
+    cb = fig.colorbar(plt.cm.ScalarMappable(cmap=shap.plots.colors.red_blue), cax=cax, ticks=[0, 1])
+    cb.ax.set_yticklabels(["Faible", "Élevée"], fontsize=6.5)
+    cb.set_label("Valeur de la variable", fontsize=7)
+    cb.outline.set_visible(False)
     fig.savefig(FIGURES / "fig10_shap.png")
     plt.close("all")
 
@@ -248,21 +336,25 @@ def main() -> None:
     fig.savefig(FIGURES / "fig13_probabilites.png")
     plt.close()
 
-    # Figure 14
+    # Figure 14 : carte choroplèthe des probabilités, provinces déjà en crise en gris hachuré
     last = pd.read_csv(REPORTS / "prevision_prospective.csv")
     vmax = max(.5, last.proba.max())
-    fig, ax = plt.subplots(figsize=(4.2, 2.7))
-    for _, r in last.iterrows():
-        x, y_ = XY[r.province]
-        sc = ax.scatter(x, y_, s=40 + 300 * r.proba / max(last.proba.max(), .01), c=[r.proba], cmap="YlOrRd",
-                        vmin=0, vmax=vmax, edgecolor="k", linewidth=.5)
-    for _, r in last.head(6).iterrows():
-        x, y_ = XY[r.province]
-        ax.annotate(f"{r.province} ({r.proba:.2f})", (x, y_), xytext=(5, 4), textcoords="offset points", fontsize=6)
-    fig.colorbar(sc).set_label("Probabilité d'entrée en crise")
-    ax.set_xlabel("Longitude")
-    ax.set_ylabel("Latitude")
-    ax.grid(alpha=.3)
+    fig, ax = plt.subplots(figsize=(4.8, 3.6))
+    prob = dict(zip(last.province, last.proba))
+    if POLY:
+        sm = carte(ax, POLY, prob, "YlOrRd", 0, vmax, vide="#d9d9d9")
+        pts = {pr: centre(r) for pr, r in POLY.items()}
+        etiquettes(ax, pts, {r.province: f"{r.province} ({r.proba:.2f})".replace(".", ",") for _, r in last.head(6).iterrows()},
+                   fs=6)
+        from matplotlib.patches import Patch
+        ax.legend(handles=[Patch(fc="#d9d9d9", ec="#666666", lw=.35, label="Déjà en crise en mars 2024")],
+                  loc="lower left", frameon=False, fontsize=6)
+    else:
+        for _, r in last.iterrows():
+            x, y_ = XY[r.province]
+            sm = ax.scatter(x, y_, s=40 + 300 * r.proba / max(last.proba.max(), .01), c=[r.proba], cmap="YlOrRd",
+                            vmin=0, vmax=vmax, edgecolor="k", linewidth=.5)
+    fig.colorbar(sm, ax=ax, fraction=.04, pad=.02, shrink=.8).set_label("Probabilité d'entrée en crise")
     fig.savefig(FIGURES / "fig14_prospectif.png")
     plt.close()
     print("figures :", sorted(f.name for f in FIGURES.glob("*.png")))
