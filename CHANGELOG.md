@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 1.3.0 — 2026-12-12
+
+Version correspondant au mémoire après les observations du directeur de mémoire. Données, modèles et métriques inchangés.
+
+- Figures 5 et 14 : cartes choroplèthes sur les limites des 45 provinces (GADM, `data/geo/`, versionné par DVC) ; étiquettes placées sans chevauchement.
+- Figure 10 : barre de couleur des valeurs SHAP (bleu : valeur faible ; rouge : valeur élevée).
+- Comparaison à la projection du CH à budget d'alertes égal (`T9.budget` dans `reports/resultats.json`) : avec 14 signaux, la forêt aléatoire détecte 8 des 11 entrées, comme la projection.
+- API : la réponse de `/prevoir` distingue `score` et `seuil_score` (l'alerte compare le score brut au seuil) de `probabilite_recalibree`.
+- Capture du tableau de bord à jour (`docs/tableau_de_bord.png`).
+
 ## 1.2.0 — 2026-11-26
 
 Version correspondant au mémoire final, après les observations du rapporteur. Données, modèles et résultats inchangés par rapport à la 1.1.0.

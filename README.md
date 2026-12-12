@@ -2,9 +2,9 @@
 
 Prévision précoce des **entrées en crise alimentaire** (part de la population en phase 3-5 du Cadre Harmonisé ≥ 20 %) au cycle suivant, pour les 45 provinces du Burkina Faso, à partir de données climatiques, de marché et sécuritaires (2014-2024).
 
-Code source du mémoire de Master *Fouille de Données et Intelligence Artificielle* (UV-BF) de H. Pauline BICABA, **version 1.2**.
+Code source du mémoire de Master *Fouille de Données et Intelligence Artificielle* (UV-BF) de H. Pauline BICABA, **version 1.3**.
 
-## Résultats de référence (v1.1, inchangés en v1.2)
+## Résultats de référence (v1.1, inchangés en v1.2 et v1.3)
 
 | | Valeur |
 |---|---|
@@ -37,6 +37,7 @@ src/secal/
 app/api.py               API REST (FastAPI)
 app/dashboard.py         tableau de bord (Streamlit)
 docs/NOTATIONS.md        notations et formules du mémoire, reliées au code
+data/geo/                limites des provinces (GADM) pour les cartes, versionnées par DVC
 tests/                   intégrité du panel, absence de fuite, fonctions, API
 ```
 
@@ -63,6 +64,8 @@ Sans accès au remote DVC : placer les fichiers listés dans `data/raw/inventair
 
 ## Utiliser le modèle
 
+![Tableau de bord](docs/tableau_de_bord.png)
+
 ```bash
 uvicorn app.api:app --port 8000          # http://localhost:8000/docs
 streamlit run app/dashboard.py           # http://localhost:8501
@@ -73,7 +76,8 @@ docker compose up --build
 ```bash
 curl -X POST localhost:8000/prevoir -H "Content-Type: application/json" \
      -d '{"part35": 0.12, "part35_lag1": 0.08, "violence_evenements_12m": 40, "cycle_mars": 0}'
-# {"score": ..., "probabilite": ..., "seuil": 0.2415, "alerte": ...}
+# {"score": ..., "seuil_score": 0.2415, "alerte": ..., "probabilite_recalibree": ...}
+# L'alerte compare le score brut au seuil_score ; la probabilité recalibrée est l'estimation à communiquer.
 ```
 
 Les variables non fournies sont imputées par la médiane d'entraînement. Le modèle est un outil d'aide à l'analyse et ne remplace pas les analyses du Cadre Harmonisé (voir `MODEL_CARD.md`).
@@ -84,10 +88,11 @@ Les variables non fournies sont imputées par la médiane d'entraînement. Le mo
 |---|---|
 | `donnees-2026-10` | instantané des données brutes (ACLED au 28 oct. 2026) |
 | `v1.1` | code et résultats révisés après relecture du protocole |
-| `v1.2` | version finale du mémoire (notations documentées, résultats identiques à la v1.1) |
+| `v1.2` | notations documentées, résultats identiques à la v1.1 |
+| `v1.3` | version finale du mémoire (observations du directeur : cartes, SHAP, budget d'alertes, API) |
 | `modele-v1.1` | modèle déployé (models/rf.joblib dans le cache DVC) |
 
-`git checkout v1.2 && dvc checkout` restaure exactement le code, les données et les modèles de cette version.
+`git checkout v1.3 && dvc checkout` restaure exactement le code, les données et les modèles de cette version.
 
 ## Licence
 
