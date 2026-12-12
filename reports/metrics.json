@@ -5,7 +5,7 @@
  "pr_auc_persistance": 0.36353805992312005,
  "pr_auc_ic_bas": 0.4082383951574284,
  "frequence_test": 0.08374384236453201,
- "brier_rf": 0.05180654369667624,
+ "brier_rf": 0.05180654369667625,
  "entrees_detectees": 16,
  "alertes": 77,
  "h3_ecart_securite": -0.034842324791381274,
