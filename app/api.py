@@ -49,8 +49,10 @@ def prevoir(v: dict) -> dict:
     x = np.array([[np.nan if v.get(f) is None else v[f] for f in m["features"]]], float)
     score = float(m["est"].predict_proba(x)[:, 1][0])
     proba = float(m["platt"].transform(np.array([score]))[0])
-    return {"score": round(score, 4), "probabilite": round(proba, 4), "seuil": round(m["tau"], 4),
-            "alerte": bool(score >= m["tau"])}
+    # Le seuil d'alerte s'applique au score brut de la forêt aléatoire, pas à la probabilité recalibrée :
+    # les deux grandeurs sont renvoyées sous des noms distincts pour éviter toute confusion.
+    return {"score": round(score, 4), "seuil_score": round(m["tau"], 4), "alerte": bool(score >= m["tau"]),
+            "probabilite_recalibree": round(proba, 4)}
 
 
 @app.get("/sante")
@@ -65,6 +67,7 @@ def sante():
 
 @app.post("/prevoir")
 def route_prevoir(v: Variables):
+    """Score brut, seuil d'alerte (sur le score), alerte, et probabilité recalibrée (Platt) à communiquer."""
     return prevoir(v.model_dump())
 
 

@@ -25,7 +25,8 @@ def test_prevoir_valeurs_partielles(client):
     r = client.post("/prevoir", json={"part35": 0.12, "cycle_mars": 0, "violence_evenements_12m": 40})
     assert r.status_code == 200
     out = r.json()
-    assert 0 <= out["probabilite"] <= 1 and isinstance(out["alerte"], bool)
+    assert 0 <= out["probabilite_recalibree"] <= 1 and isinstance(out["alerte"], bool)
+    assert out["alerte"] == (out["score"] >= out["seuil_score"])
 
 
 def test_risque_croissant_avec_la_part35(client):
