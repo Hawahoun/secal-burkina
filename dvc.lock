@@ -102,8 +102,8 @@ stages:
       size: 309270
     - path: src/secal/modeling.py
       hash: md5
-      md5: e6fedadcdac6e297b2998431265c288a
-      size: 7884
+      md5: 42c82c52615a7563c5412a85a9e51c7f
+      size: 9118
     - path: src/secal/train.py
       hash: md5
       md5: 298e56f1ddf18108b15ab9918a30fa07
@@ -187,8 +187,8 @@ stages:
     outs:
     - path: models
       hash: md5
-      md5: 7617269b38ea8e28520fdf4567fd1379.dir
-      size: 944521
+      md5: 03bd3e72dec659fcfaa3a0af5b9a7bba.dir
+      size: 944457
       nfiles: 4
   evaluate:
     cmd: python -m secal.evaluate
@@ -211,17 +211,17 @@ stages:
       size: 773
     - path: models
       hash: md5
-      md5: 7617269b38ea8e28520fdf4567fd1379.dir
-      size: 944521
+      md5: 03bd3e72dec659fcfaa3a0af5b9a7bba.dir
+      size: 944457
       nfiles: 4
     - path: src/secal/evaluate.py
       hash: md5
-      md5: cbd0df6ba35e08c01fcd6fa9bce8de5d
-      size: 19049
+      md5: 2701b0502a4cfd8e7b8e93e95d82c5cc
+      size: 25452
     - path: src/secal/modeling.py
       hash: md5
-      md5: e6fedadcdac6e297b2998431265c288a
-      size: 7884
+      md5: 42c82c52615a7563c5412a85a9e51c7f
+      size: 9118
     - path: src/secal/stats.py
       hash: md5
       md5: adc69c75ed5cbb20069a331b8f63749a
@@ -326,24 +326,24 @@ stages:
     outs:
     - path: MODEL_CARD.md
       hash: md5
-      md5: 76d439c9dd3f7371bd8c5239a07c4250
+      md5: 81d1a20dd99803451eecfe80e58ea5dc
       size: 2091
     - path: reports/metrics.json
       hash: md5
-      md5: eb963e978164ea97f9cae9c8ba2cf01e
+      md5: d6970359ddc2f553257a061014da717b
       size: 371
     - path: reports/predictions_test.csv
       hash: md5
-      md5: eafdbe7f787e00b015ba0f4374e6f9ff
-      size: 31188
+      md5: d954d46f279650f7ad868f7729cc4c9e
+      size: 31134
     - path: reports/prevision_prospective.csv
       hash: md5
-      md5: 1017fbe123f668a7ee0e45def6fd5f00
-      size: 2680
+      md5: 9d341459ec66d27f1d75ac71e74e48ed
+      size: 2684
     - path: reports/resultats.json
       hash: md5
-      md5: e07cc68c458ba73c909be9c1f360bdd2
-      size: 14518
+      md5: 2dd1812311f0c11ad1cd3a3ae8fcfbfe
+      size: 24101
     - path: reports/shap.npz
       hash: md5
       md5: bae9ed4995cd6221f71f239389f14675
@@ -361,8 +361,8 @@ stages:
       size: 309270
     - path: src/secal/modeling.py
       hash: md5
-      md5: e6fedadcdac6e297b2998431265c288a
-      size: 7884
+      md5: 42c82c52615a7563c5412a85a9e51c7f
+      size: 9118
     - path: src/secal/robustesse.py
       hash: md5
       md5: 4af4dda73a4ea10c230eb7a9e91ed6bd
@@ -457,8 +457,8 @@ stages:
     outs:
     - path: reports/robustesse.json
       hash: md5
-      md5: 3e7efe17727438b1aae1b0edf8fc07ed
-      size: 2214
+      md5: 2bc1ee0afdfdc8820aa5f6d3e51b8001
+      size: 2215
   figures:
     cmd: python -m secal.figures
     deps:
@@ -476,27 +476,117 @@ stages:
       size: 773
     - path: reports/predictions_test.csv
       hash: md5
-      md5: eafdbe7f787e00b015ba0f4374e6f9ff
-      size: 31188
+      md5: d954d46f279650f7ad868f7729cc4c9e
+      size: 31134
     - path: reports/prevision_prospective.csv
       hash: md5
-      md5: 1017fbe123f668a7ee0e45def6fd5f00
-      size: 2680
+      md5: 9d341459ec66d27f1d75ac71e74e48ed
+      size: 2684
     - path: reports/resultats.json
       hash: md5
-      md5: e07cc68c458ba73c909be9c1f360bdd2
-      size: 14518
+      md5: 2dd1812311f0c11ad1cd3a3ae8fcfbfe
+      size: 24101
     - path: reports/shap.npz
       hash: md5
       md5: bae9ed4995cd6221f71f239389f14675
       size: 137692
     - path: src/secal/figures.py
       hash: md5
-      md5: e2e9179ba8cfd15d159e44a854ed4f80
-      size: 18681
+      md5: e95417d4ca056669eace03b45e05fa0b
+      size: 18938
     outs:
     - path: reports/figures
       hash: md5
-      md5: 0502b69f74c18f855419e6fce5b116bc.dir
-      size: 1118128
+      md5: 2ebb8bf6f1f12762b3873208e4f127b9.dir
+      size: 1179462
       nfiles: 11
+  audit:
+    cmd: python -m secal.audit
+    deps:
+    - path: data/interim
+      hash: md5
+      md5: 662187b3e2bd85d34f62b9274646044a.dir
+      size: 2098589
+      nfiles: 8
+    - path: data/processed/panel.csv
+      hash: md5
+      md5: 3aa4198069837b0832783a0de44dc829
+      size: 309270
+    - path: data/raw
+      hash: md5
+      md5: 09494326885c6b5d904b1b901998d454.dir
+      size: 32442371
+      nfiles: 15
+    - path: src/secal/audit.py
+      hash: md5
+      md5: 974149fa3ef0b6c6f764d8ad345f0337
+      size: 10167
+    params:
+      params.yaml:
+        cible:
+          seuil_part35: 0.2
+          tolerance: 1e-05
+          regle: part20
+          nom: entree_suivant
+        donnees:
+          premiere_annee: 2014
+          pays: Burkina Faso
+          dates_analyse:
+            mars: 3
+            novembre: 11
+          harmonisation_regions:
+            Boucle Du Mouhoun: Boucle du Mouhoun
+          alias_provinces:
+            kourittenga: kouritenga
+            komandjari: komonjdjari
+        validation:
+          temporelle: glissante
+          fin_entrainement_fixe: 2020
+          fin_test: 2023
+          plis_internes: 3
+          naive_plis: 5
+          theta: 0.5
+          bootstrap: 2000
+          permutations: 20
+        variables:
+          etat:
+          - part35
+          - part35_lag1
+          climat:
+          - pluie_anomalie_jjas
+          - pluie_anomalie_jj
+          - ndvi_anomalie_as
+          marches:
+          - var_prix_mil
+          - var_prix_sorgho
+          - var_prix_mais
+          securite:
+          - violence_evenements_3m
+          - violence_victimes_3m
+          - violence_evenements_12m
+          - violence_victimes_12m
+          - civils_evenements_3m
+          - civils_victimes_3m
+          - civils_evenements_12m
+          - civils_victimes_12m
+          cycle: true
+          fenetre_prix_mois: 3
+          prix_2014: manquant
+          fenetres_conflit_mois:
+          - 3
+          - 12
+          cereales:
+            mil:
+            - Millet
+            sorgho:
+            - Sorghum (white)
+            - Sorghum (local)
+            - Sorghum
+            mais:
+            - Maize (white)
+            - Maize
+    outs:
+    - path: reports/audit.json
+      hash: md5
+      md5: 2dda8851f7e589a2cb25a04d2d90d4b6
+      size: 22735

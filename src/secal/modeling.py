@@ -18,6 +18,12 @@ from secal.config import PROCESSED, params
 warnings.filterwarnings("ignore")
 
 REGLES = {"part20": "crise_part20", "part20_stricte": "crise_part20_stricte", "phasemax": "crise_phasemax"}
+# Nombre de cycles entre l'origine et le dernier statut utilisé par chaque cible.
+HORIZON = {"entree_suivant": 1, "crise_suivant": 1, "entree_2cycles": 2}
+
+
+def horizon(target: str) -> int:
+    return HORIZON[target]
 
 
 def preparer(p: dict | None = None, panel: pd.DataFrame | None = None, regle: str | None = None,
@@ -56,7 +62,17 @@ class Winsor(BaseEstimator, TransformerMixin):
         return np.clip(X, self.lo_, self.hi_)
 
 
-def make(name: str, n0n1: float = 1.0, seed: int | None = None) -> Pipeline:
+class XGBEquilibre(XGBClassifier):
+    """XGBoost dont le poids des positifs (scale_pos_weight = n0/n1) est recalculé à chaque ajustement,
+    sur l'échantillon effectivement reçu : entraînement externe comme plis internes de la validation."""
+
+    def fit(self, X, y, **kw):
+        y = np.asarray(y)
+        self.set_params(scale_pos_weight=float((y == 0).sum() / max((y == 1).sum(), 1)))
+        return super().fit(X, y, **kw)
+
+
+def make(name: str, seed: int | None = None) -> Pipeline:
     seed = params()["seed"] if seed is None else seed
     pre = [("w", Winsor()), ("imp", SimpleImputer(strategy="median"))]
     if name == "logit":
@@ -67,8 +83,7 @@ def make(name: str, n0n1: float = 1.0, seed: int | None = None) -> Pipeline:
         return Pipeline(pre + [("m", RandomForestClassifier(n_estimators=n, class_weight="balanced_subsample",
                                                             random_state=seed, n_jobs=2))])
     if name == "xgb":
-        return Pipeline(pre + [("m", XGBClassifier(scale_pos_weight=n0n1, eval_metric="logloss", random_state=seed,
-                                                   n_jobs=2, verbosity=0))])
+        return Pipeline(pre + [("m", XGBEquilibre(eval_metric="logloss", random_state=seed, n_jobs=2, verbosity=0))])
     raise ValueError(name)
 
 
@@ -84,15 +99,14 @@ def inner_cv() -> GroupKFold:
 
 def fit_tuned(name: str, X, y, g):
     """Optimisation des hyperparamètres par validation interne groupée par province (critère : PR-AUC)."""
-    n0n1 = (y == 0).sum() / max((y == 1).sum(), 1)
     best, bs = None, -1
     for prm in ParameterGrid(grille(name)):
-        est = make(name, n0n1).set_params(**prm)
+        est = make(name).set_params(**prm)
         pr = cross_val_predict(est, X, y, groups=g, cv=inner_cv(), method="predict_proba")[:, 1]
         s = average_precision_score(y, pr)
         if s > bs:
             bs, best = s, prm
-    return make(name, n0n1).set_params(**best).fit(X, y), best
+    return make(name).set_params(**best).fit(X, y), best
 
 
 def best_tau(y, p, theta: float = 0.5) -> float:
@@ -119,14 +133,18 @@ class Platt:
         return self.lr.predict_proba(self._u(np.asarray(p, float)))[:, 1]
 
 
-def splits(s: pd.DataFrame, schema: str):
+def splits(s: pd.DataFrame, schema: str, h: int = 1):
+    """Découpages entraînement / test. Pour les schémas temporels, une observation d'entraînement d'ordre k
+    n'est retenue que si sa cible est connue à l'origine o, c'est-à-dire si k + h <= o (h : horizon de la cible)."""
     v = params()["validation"]
     fin, test_fin = v["fin_entrainement_fixe"], v["fin_test"]
     if schema == "fixe":
-        yield np.where(s.annee <= fin)[0], np.where((s.annee > fin) & (s.annee <= test_fin))[0]
+        te = np.where((s.annee > fin) & (s.annee <= test_fin))[0]
+        o = s.ordre.values[te].min()
+        yield np.where((s.annee <= fin) & (s.ordre + h <= o))[0], te
     elif schema == "glissante":
         for o in sorted(s.ordre[(s.annee > fin) & (s.annee <= test_fin)].unique()):
-            yield np.where(s.ordre <= o - 1)[0], np.where(s.ordre == o)[0]
+            yield np.where(s.ordre + h <= o)[0], np.where(s.ordre == o)[0]
     elif schema == "spatiale":
         for r in sorted(s.region.unique()):
             yield np.where(s.region != r)[0], np.where(s.region == r)[0]
@@ -138,17 +156,19 @@ def splits(s: pd.DataFrame, schema: str):
         raise ValueError(schema)
 
 
-def run(name: str, df: pd.DataFrame, feats: list[str], target: str = "entree_suivant", schema: str = "glissante",
+def run(name: str, df: pd.DataFrame, feats: list[str], target: str | None = None, schema: str = "glissante",
         theta: float | None = None) -> dict:
-    """Validation externe : réestimation, seuil et recalibrage sur chaque entraînement, prévision du test."""
+    """Validation externe : réestimation, seuil et recalibrage sur chaque entraînement, prévision du test.
+    La cible par défaut est celle de params.yaml (cible.nom)."""
     theta = params()["validation"]["theta"] if theta is None else theta
+    target = target or params()["cible"]["nom"]
     s = df[df[target].notna()].reset_index(drop=True)
     s["_y"] = s[target].astype(int)
     X, y, g = s[feats].values.astype(float), s._y.values, s.province.values
     p = np.full(len(y), np.nan)
     cal, tau = p.copy(), p.copy()
-    best, folds = [], []
-    for tr, te in splits(s, schema):
+    best, folds, platt = [], [], []
+    for tr, te in splits(s, schema, horizon(target)):
         est, bp = fit_tuned(name, X[tr], y[tr], g[tr])
         p_in = cross_val_predict(clone(est), X[tr], y[tr], groups=g[tr], cv=inner_cv(), method="predict_proba")[:, 1]
         t = best_tau(y[tr], p_in, theta)
@@ -158,13 +178,16 @@ def run(name: str, df: pd.DataFrame, feats: list[str], target: str = "entree_sui
         tau[te] = t
         best.append(bp)
         folds.append((est, te))
+        platt.append(dict(origine=int(s.ordre.values[te].min()), a=float(pl.lr.intercept_[0]),
+                          b=float(pl.lr.coef_[0][0]), tau=float(t), n_train=int(len(tr)), e_train=int(y[tr].sum())))
     k = ~np.isnan(p)
     return dict(y=y[k], p=p[k], p_cal=cal[k], tau=tau[k], groups=g[k], rows=s[k].reset_index(drop=True),
-                params=best, name=name, schema=schema, folds=folds, X=X, yall=y, keep=k)
+                params=best, name=name, schema=schema, folds=folds, X=X, yall=y, keep=k, platt=platt, target=target)
 
 
-def final_model(name: str, df: pd.DataFrame, feats: list[str], target: str = "entree_suivant") -> dict:
+def final_model(name: str, df: pd.DataFrame, feats: list[str], target: str | None = None) -> dict:
     """Modèle réestimé sur toutes les observations, avec son seuil et son recalibrage."""
+    target = target or params()["cible"]["nom"]
     s = df[df[target].notna()].reset_index(drop=True)
     X, y, g = s[feats].values.astype(float), s[target].values.astype(int), s.province.values
     est, bp = fit_tuned(name, X, y, g)

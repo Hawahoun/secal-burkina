@@ -83,3 +83,49 @@ def test_regle_part20_strict_differe():
                            crise_phasemax=[0, 1], var_prix_mil=0.0, var_prix_sorgho=0.0, var_prix_mais=0.0))
     assert preparer(panel=df, regle="part20").entree_suivant.isna().all()
     assert preparer(panel=df, regle="part20_stricte").entree_suivant.iloc[0] == 1
+
+
+def test_horizon_deux_cycles_sans_fuite(table):
+    """Cible à deux cycles : à l'origine o, l'entraînement ne contient que des observations d'ordre k <= o − 2."""
+    s = table[table.entree_2cycles.notna()].reset_index(drop=True)
+    for tr, te in splits(s, "glissante", h=2):
+        assert s.ordre.iloc[tr].max() + 2 <= s.ordre.iloc[te].min()
+
+
+def test_modifier_novembre_2021_ne_change_pas_les_cibles_apprises_en_mars_2021(table):
+    """Modifier le statut de novembre 2021 ne doit changer aucune cible de l'entraînement de l'origine mars 2021."""
+    from secal.modeling import preparer
+    panel = pd.read_csv(__import__("secal.config", fromlist=["PROCESSED"]).PROCESSED / "panel.csv")
+    o = (2021 - 2014) * 2  # mars 2021
+    for cible, h in [("entree_suivant", 1), ("entree_2cycles", 2)]:
+        a = preparer(panel=panel.copy())
+        alt = panel.copy()
+        m = (alt.annee == 2021) & (alt.cycle == "novembre")
+        for c in ["crise_part20", "crise_part20_stricte", "crise_phasemax"]:
+            alt.loc[m, c] = 1 - alt.loc[m, c]
+        b = preparer(panel=alt)
+        sa = a[a[cible].notna() & (a.ordre + h <= o)].set_index(["province", "ordre"])[cible]
+        sb = b[b[cible].notna() & (b.ordre + h <= o)].set_index(["province", "ordre"])[cible]
+        assert sa.equals(sb.reindex(sa.index))
+
+
+def test_xgboost_poids_recalcule_a_chaque_ajustement():
+    from sklearn.base import clone
+
+    from secal.modeling import make
+    X = np.random.default_rng(0).uniform(size=(60, 3))
+    m = clone(make("xgb")).fit(X, (np.arange(60) < 6).astype(int))
+    assert m.named_steps["m"].get_params()["scale_pos_weight"] == 9.0
+    m.fit(X, (np.arange(60) < 20).astype(int))
+    assert m.named_steps["m"].get_params()["scale_pos_weight"] == 2.0
+
+
+def test_permutation_par_bloc_conserve_les_couples():
+    from secal.evaluate import permuter_bloc
+    rng = np.random.default_rng(0)
+    X = rng.uniform(size=(30, 5))
+    out = permuter_bloc(X, [1, 3], rng.permutation(30))
+    avant = {tuple(r) for r in X[:, [1, 3]]}
+    apres = {tuple(r) for r in out[:, [1, 3]]}
+    assert avant == apres
+    assert np.array_equal(out[:, [0, 2, 4]], X[:, [0, 2, 4]])
