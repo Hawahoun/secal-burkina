@@ -1,0 +1,1000 @@
+{
+ "appariement_marches": {
+  "par_cereale": {
+   "mil": {
+    "2014": {
+     "releves": 145,
+     "releves_non_apparies": 0,
+     "marches": 15,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 15
+    },
+    "2015": {
+     "releves": 683,
+     "releves_non_apparies": 0,
+     "marches": 60,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 45
+    },
+    "2016": {
+     "releves": 703,
+     "releves_non_apparies": 0,
+     "marches": 60,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 45
+    },
+    "2017": {
+     "releves": 713,
+     "releves_non_apparies": 0,
+     "marches": 61,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 45
+    },
+    "2018": {
+     "releves": 717,
+     "releves_non_apparies": 0,
+     "marches": 61,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 45
+    },
+    "2019": {
+     "releves": 725,
+     "releves_non_apparies": 0,
+     "marches": 62,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 45
+    },
+    "2020": {
+     "releves": 719,
+     "releves_non_apparies": 0,
+     "marches": 62,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 45
+    },
+    "2021": {
+     "releves": 726,
+     "releves_non_apparies": 0,
+     "marches": 62,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 45
+    },
+    "2022": {
+     "releves": 724,
+     "releves_non_apparies": 0,
+     "marches": 62,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 45
+    },
+    "2023": {
+     "releves": 714,
+     "releves_non_apparies": 0,
+     "marches": 61,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 45
+    },
+    "2024": {
+     "releves": 691,
+     "releves_non_apparies": 0,
+     "marches": 61,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 45
+    }
+   },
+   "sorgho": {
+    "2014": {
+     "releves": 154,
+     "releves_non_apparies": 0,
+     "marches": 15,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 15
+    },
+    "2015": {
+     "releves": 681,
+     "releves_non_apparies": 0,
+     "marches": 60,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 44
+    },
+    "2016": {
+     "releves": 681,
+     "releves_non_apparies": 0,
+     "marches": 58,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 43
+    },
+    "2017": {
+     "releves": 695,
+     "releves_non_apparies": 0,
+     "marches": 59,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 43
+    },
+    "2018": {
+     "releves": 696,
+     "releves_non_apparies": 0,
+     "marches": 58,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 43
+    },
+    "2019": {
+     "releves": 708,
+     "releves_non_apparies": 0,
+     "marches": 60,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 43
+    },
+    "2020": {
+     "releves": 715,
+     "releves_non_apparies": 0,
+     "marches": 61,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 44
+    },
+    "2021": {
+     "releves": 731,
+     "releves_non_apparies": 0,
+     "marches": 62,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 44
+    },
+    "2022": {
+     "releves": 729,
+     "releves_non_apparies": 0,
+     "marches": 61,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 44
+    },
+    "2023": {
+     "releves": 717,
+     "releves_non_apparies": 0,
+     "marches": 60,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 44
+    },
+    "2024": {
+     "releves": 694,
+     "releves_non_apparies": 0,
+     "marches": 60,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 44
+    }
+   },
+   "mais": {
+    "2014": {
+     "releves": 138,
+     "releves_non_apparies": 0,
+     "marches": 14,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 14
+    },
+    "2015": {
+     "releves": 606,
+     "releves_non_apparies": 0,
+     "marches": 54,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 42
+    },
+    "2016": {
+     "releves": 631,
+     "releves_non_apparies": 0,
+     "marches": 54,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 42
+    },
+    "2017": {
+     "releves": 632,
+     "releves_non_apparies": 0,
+     "marches": 54,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 42
+    },
+    "2018": {
+     "releves": 631,
+     "releves_non_apparies": 0,
+     "marches": 54,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 42
+    },
+    "2019": {
+     "releves": 630,
+     "releves_non_apparies": 0,
+     "marches": 54,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 42
+    },
+    "2020": {
+     "releves": 629,
+     "releves_non_apparies": 0,
+     "marches": 55,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 43
+    },
+    "2021": {
+     "releves": 630,
+     "releves_non_apparies": 0,
+     "marches": 54,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 42
+    },
+    "2022": {
+     "releves": 632,
+     "releves_non_apparies": 0,
+     "marches": 55,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 43
+    },
+    "2023": {
+     "releves": 618,
+     "releves_non_apparies": 0,
+     "marches": 54,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 43
+    },
+    "2024": {
+     "releves": 614,
+     "releves_non_apparies": 0,
+     "marches": 55,
+     "marches_non_apparies": 0,
+     "provinces_couvertes": 43
+    }
+   }
+  },
+  "marches_non_apparies": []
+ },
+ "sous_zones": {
+  "n": 21,
+  "cas": [
+   {
+    "annee": 2022,
+    "cycle": "mars",
+    "province": "Bam",
+    "sous_zones": [
+     "(reste de la province)",
+     "Bam-Idps"
+    ],
+    "populations": [
+     274402.0,
+     115887.0
+    ],
+    "phase35": [
+     32928.0,
+     24336.0
+    ],
+    "population_totale": 390289.0,
+    "phase35_totale": 57264.0,
+    "part35": 0.14672204443374012,
+    "plus_grande_sous_zone_sur_total": 0.7030738760252019,
+    "reference_zone_unique": {
+     "ordre": 15,
+     "population": 506176.0
+    },
+    "rapport_reference": 0.7710539417119737,
+    "ligne_totale_presente": false
+   },
+   {
+    "annee": 2022,
+    "cycle": "mars",
+    "province": "Gourma",
+    "sous_zones": [
+     "(reste de la province)",
+     "Gourma-Idps"
+    ],
+    "populations": [
+     466966.8404,
+     88162.0
+    ],
+    "phase35": [
+     56036.0,
+     25567.0
+    ],
+    "population_totale": 555128.8404,
+    "phase35_totale": 81603.0,
+    "part35": 0.14699830753019547,
+    "plus_grande_sous_zone_sur_total": 0.8411864173072424,
+    "reference_zone_unique": {
+     "ordre": 15,
+     "population": 466967.0
+    },
+    "rapport_reference": 1.1887967252503924,
+    "ligne_totale_presente": false
+   },
+   {
+    "annee": 2022,
+    "cycle": "mars",
+    "province": "Houet",
+    "sous_zones": [
+     "(reste de la province)",
+     "Houet-urbain"
+    ],
+    "populations": [
+     603769.0,
+     1008219.0
+    ],
+    "phase35": [
+     12075.0,
+     20164.0
+    ],
+    "population_totale": 1611988.0,
+    "phase35_totale": 32239.0,
+    "part35": 0.019999528532470466,
+    "plus_grande_sous_zone_sur_total": 0.6254506857371147,
+    "reference_zone_unique": {
+     "ordre": 15,
+     "population": 1611988.0
+    },
+    "rapport_reference": 1.0,
+    "ligne_totale_presente": false
+   },
+   {
+    "annee": 2022,
+    "cycle": "mars",
+    "province": "Kadiogo",
+    "sous_zones": [
+     "(reste de la province)",
+     "Kadiogo-urbain"
+    ],
+    "populations": [
+     618546.0,
+     2620291.0
+    ],
+    "phase35": [
+     37113.0,
+     288232.0
+    ],
+    "population_totale": 3238837.0,
+    "phase35_totale": 325345.0,
+    "part35": 0.10045118047002674,
+    "plus_grande_sous_zone_sur_total": 0.8090221891376441,
+    "reference_zone_unique": {
+     "ordre": 15,
+     "population": 3238837.0
+    },
+    "rapport_reference": 1.0,
+    "ligne_totale_presente": false
+   },
+   {
+    "annee": 2022,
+    "cycle": "mars",
+    "province": "Komonjdjari",
+    "sous_zones": [
+     "(reste de la province)",
+     "Komandjoari-Idps"
+    ],
+    "populations": [
+     86624.0,
+     26138.0
+    ],
+    "phase35": [
+     19057.0,
+     7842.0
+    ],
+    "population_totale": 112762.0,
+    "phase35_totale": 26899.0,
+    "part35": 0.238546673524769,
+    "plus_grande_sous_zone_sur_total": 0.7682020538834005,
+    "reference_zone_unique": {
+     "ordre": 15,
+     "population": 112762.0
+    },
+    "rapport_reference": 1.0,
+    "ligne_totale_presente": false
+   },
+   {
+    "annee": 2022,
+    "cycle": "mars",
+    "province": "Oudalan",
+    "sous_zones": [
+     "(reste de la province)",
+     "Oudalan_Idps"
+    ],
+    "populations": [
+     69311.0,
+     99586.0
+    ],
+    "phase35": [
+     29804.0,
+     14938.0
+    ],
+    "population_totale": 168897.0,
+    "phase35_totale": 44742.0,
+    "part35": 0.26490701433418,
+    "plus_grande_sous_zone_sur_total": 0.5896256298217256,
+    "reference_zone_unique": {
+     "ordre": 15,
+     "population": 168897.0
+    },
+    "rapport_reference": 1.0,
+    "ligne_totale_presente": false
+   },
+   {
+    "annee": 2022,
+    "cycle": "mars",
+    "province": "Sanmatenga",
+    "sous_zones": [
+     "(reste de la province)",
+     "Sanmatenga-Idps"
+    ],
+    "populations": [
+     577094.0,
+     368756.0
+    ],
+    "phase35": [
+     86564.0,
+     118002.0
+    ],
+    "population_totale": 945850.0,
+    "phase35_totale": 204566.0,
+    "part35": 0.21627742242427447,
+    "plus_grande_sous_zone_sur_total": 0.6101326848866099,
+    "reference_zone_unique": {
+     "ordre": 15,
+     "population": 945850.0
+    },
+    "rapport_reference": 1.0,
+    "ligne_totale_presente": false
+   },
+   {
+    "annee": 2022,
+    "cycle": "mars",
+    "province": "Seno",
+    "sous_zones": [
+     "(reste de la province)",
+     "Seno-Idps"
+    ],
+    "populations": [
+     431576.0,
+     121106.0
+    ],
+    "phase35": [
+     172631.0,
+     36331.0
+    ],
+    "population_totale": 552682.0,
+    "phase35_totale": 208962.0,
+    "part35": 0.3780872183280802,
+    "plus_grande_sous_zone_sur_total": 0.7808758019982558,
+    "reference_zone_unique": {
+     "ordre": 15,
+     "population": 431576.0
+    },
+    "rapport_reference": 1.2806133797986914,
+    "ligne_totale_presente": false
+   },
+   {
+    "annee": 2022,
+    "cycle": "novembre",
+    "province": "Gourma",
+    "sous_zones": [
+     "(reste de la province)",
+     "Gourma-Idps"
+    ],
+    "populations": [
+     359521.0,
+     124156.0
+    ],
+    "phase35": [
+     61119.0,
+     54629.0
+    ],
+    "population_totale": 483677.0,
+    "phase35_totale": 115748.0,
+    "part35": 0.2393084641196501,
+    "plus_grande_sous_zone_sur_total": 0.7433080340805951,
+    "reference_zone_unique": {
+     "ordre": 15,
+     "population": 466967.0
+    },
+    "rapport_reference": 1.0357841132242749,
+    "ligne_totale_presente": false
+   },
+   {
+    "annee": 2022,
+    "cycle": "novembre",
+    "province": "Komonjdjari",
+    "sous_zones": [
+     "(reste de la province)",
+     "Komondjoari-Idps"
+    ],
+    "populations": [
+     91693.0,
+     25108.0
+    ],
+    "phase35": [
+     23840.0,
+     10043.0
+    ],
+    "population_totale": 116801.0,
+    "phase35_totale": 33883.0,
+    "part35": 0.2900916944204245,
+    "plus_grande_sous_zone_sur_total": 0.7850360870198029,
+    "reference_zone_unique": {
+     "ordre": 15,
+     "population": 112762.0
+    },
+    "rapport_reference": 1.035818804207091,
+    "ligne_totale_presente": false
+   },
+   {
+    "annee": 2022,
+    "cycle": "novembre",
+    "province": "Oudalan",
+    "sous_zones": [
+     "(reste de la province)",
+     "Oudalan-Idps"
+    ],
+    "populations": [
+     96994.0,
+     65481.0
+    ],
+    "phase35": [
+     31038.0,
+     25538.0
+    ],
+    "population_totale": 162475.0,
+    "phase35_totale": 56576.0,
+    "part35": 0.3482135713186644,
+    "plus_grande_sous_zone_sur_total": 0.5969779966148638,
+    "reference_zone_unique": {
+     "ordre": 15,
+     "population": 168897.0
+    },
+    "rapport_reference": 0.9619768261129564,
+    "ligne_totale_presente": false
+   },
+   {
+    "annee": 2022,
+    "cycle": "novembre",
+    "province": "Sanmatenga",
+    "sous_zones": [
+     "(reste de la province)",
+     "Sanmatenga-Idps"
+    ],
+    "populations": [
+     657376.0,
+     315698.0
+    ],
+    "phase35": [
+     98606.0,
+     126279.0
+    ],
+    "population_totale": 973074.0,
+    "phase35_totale": 224885.0,
+    "part35": 0.23110780886140211,
+    "plus_grande_sous_zone_sur_total": 0.6755662981438205,
+    "reference_zone_unique": {
+     "ordre": 15,
+     "population": 945850.0
+    },
+    "rapport_reference": 1.0287825765184755,
+    "ligne_totale_presente": false
+   },
+   {
+    "annee": 2022,
+    "cycle": "novembre",
+    "province": "Seno",
+    "sous_zones": [
+     "(reste de la province)",
+     "Seno-Idps"
+    ],
+    "populations": [
+     303712.0,
+     111924.0
+    ],
+    "phase35": [
+     82002.0,
+     64916.0
+    ],
+    "population_totale": 415636.0,
+    "phase35_totale": 146918.0,
+    "part35": 0.3534775620976046,
+    "plus_grande_sous_zone_sur_total": 0.7307162998392824,
+    "reference_zone_unique": {
+     "ordre": 15,
+     "population": 431576.0
+    },
+    "rapport_reference": 0.9630656014236195,
+    "ligne_totale_presente": false
+   },
+   {
+    "annee": 2022,
+    "cycle": "novembre",
+    "province": "Soum",
+    "sous_zones": [
+     "(reste de la province)",
+     "Soum-Idps"
+    ],
+    "populations": [
+     90847.0,
+     282627.0
+    ],
+    "phase35": [
+     47240.0,
+     138487.0
+    ],
+    "population_totale": 373474.0,
+    "phase35_totale": 185727.0,
+    "part35": 0.4972956618131383,
+    "plus_grande_sous_zone_sur_total": 0.75675147399819,
+    "reference_zone_unique": {
+     "ordre": 16,
+     "population": 388353.7105
+    },
+    "rapport_reference": 0.9616851594366317,
+    "ligne_totale_presente": false
+   },
+   {
+    "annee": 2023,
+    "cycle": "mars",
+    "province": "Gourma",
+    "sous_zones": [
+     "(reste de la province)",
+     "Gourma-Idps"
+    ],
+    "populations": [
+     344324.0,
+     139353.0
+    ],
+    "phase35": [
+     58535.0,
+     43199.0
+    ],
+    "population_totale": 483677.0,
+    "phase35_totale": 101734.0,
+    "part35": 0.2103345827897543,
+    "plus_grande_sous_zone_sur_total": 0.7118883056254484,
+    "reference_zone_unique": {
+     "ordre": 19,
+     "population": 488567.0
+    },
+    "rapport_reference": 0.9899911373465666,
+    "ligne_totale_presente": false
+   },
+   {
+    "annee": 2023,
+    "cycle": "mars",
+    "province": "Komonjdjari",
+    "sous_zones": [
+     "(reste de la province)",
+     "Komonjdjari-Idps"
+    ],
+    "populations": [
+     90580.0,
+     26221.0
+    ],
+    "phase35": [
+     23551.0,
+     9702.0
+    ],
+    "population_totale": 116801.0,
+    "phase35_totale": 33253.0,
+    "part35": 0.2846979049836902,
+    "plus_grande_sous_zone_sur_total": 0.7755070590149057,
+    "reference_zone_unique": {
+     "ordre": 19,
+     "population": 118797.0
+    },
+    "rapport_reference": 0.9831982289115045,
+    "ligne_totale_presente": false
+   },
+   {
+    "annee": 2023,
+    "cycle": "mars",
+    "province": "Oudalan",
+    "sous_zones": [
+     "(reste de la province)",
+     "Oudalan-Idps"
+    ],
+    "populations": [
+     96919.0,
+     65556.0
+    ],
+    "phase35": [
+     50398.0,
+     32122.0
+    ],
+    "population_totale": 162475.0,
+    "phase35_totale": 82520.0,
+    "part35": 0.50789352208032,
+    "plus_grande_sous_zone_sur_total": 0.5965163871364826,
+    "reference_zone_unique": {
+     "ordre": 19,
+     "population": 169429.0
+    },
+    "rapport_reference": 0.9589562589639318,
+    "ligne_totale_presente": false
+   },
+   {
+    "annee": 2023,
+    "cycle": "mars",
+    "province": "Sanmatenga",
+    "sous_zones": [
+     "Sanmatenga-Idps",
+     "(reste de la province)"
+    ],
+    "populations": [
+     333697.0,
+     639377.0
+    ],
+    "phase35": [
+     66739.0,
+     95906.0
+    ],
+    "population_totale": 973074.0,
+    "phase35_totale": 162645.0,
+    "part35": 0.1671455613858761,
+    "plus_grande_sous_zone_sur_total": 0.657069246532124,
+    "reference_zone_unique": {
+     "ordre": 19,
+     "population": 984102.0
+    },
+    "rapport_reference": 0.9887938445405049,
+    "ligne_totale_presente": false
+   },
+   {
+    "annee": 2023,
+    "cycle": "mars",
+    "province": "Seno",
+    "sous_zones": [
+     "(reste de la province)",
+     "Seno-Idps"
+    ],
+    "populations": [
+     303318.0,
+     112319.0
+    ],
+    "phase35": [
+     75829.0,
+     39312.0
+    ],
+    "population_totale": 415637.0,
+    "phase35_totale": 115141.0,
+    "part35": 0.27702297918616486,
+    "plus_grande_sous_zone_sur_total": 0.7297665992199924,
+    "reference_zone_unique": {
+     "ordre": 19,
+     "population": 451498.0
+    },
+    "rapport_reference": 0.9205732915760424,
+    "ligne_totale_presente": false
+   },
+   {
+    "annee": 2023,
+    "cycle": "mars",
+    "province": "Soum",
+    "sous_zones": [
+     "(reste de la province)",
+     "Soum-Idps"
+    ],
+    "populations": [
+     75411.0,
+     298063.0
+    ],
+    "phase35": [
+     51279.0,
+     238450.0
+    ],
+    "population_totale": 373474.0,
+    "phase35_totale": 289729.0,
+    "part35": 0.7757675233081821,
+    "plus_grande_sous_zone_sur_total": 0.7980823296936332,
+    "reference_zone_unique": {
+     "ordre": 19,
+     "population": 395810.0
+    },
+    "rapport_reference": 0.9435688840605341,
+    "ligne_totale_presente": false
+   },
+   {
+    "annee": 2023,
+    "cycle": "novembre",
+    "province": "Yagha",
+    "sous_zones": [
+     "Yagha _AL",
+     "SEBBA_AL"
+    ],
+    "populations": [
+     120216.0,
+     66922.0
+    ],
+    "phase35": [
+     18032.0,
+     28776.0
+    ],
+    "population_totale": 187138.0,
+    "phase35_totale": 46808.0,
+    "part35": 0.25012557577830263,
+    "plus_grande_sous_zone_sur_total": 0.642392245294916,
+    "reference_zone_unique": {
+     "ordre": 18,
+     "population": 176224.0
+    },
+    "rapport_reference": 1.0619325404031232,
+    "ligne_totale_presente": false
+   }
+  ]
+ },
+ "effectifs": {
+  "prix": {
+   "mil": {
+    "panel": 943,
+    "niveau_province_absent": 63,
+    "niveau_province_absent_hors_2014": 3,
+    "variation_calculable_avant_masquage": 883,
+    "masquees_2014": 90,
+    "variation_disponible_apres_masquage": 793,
+    "manquantes_modelisation": 150,
+    "observations_modelisation": 807,
+    "imputees_mediane_modelisation": 150
+   },
+   "sorgho": {
+    "panel": 943,
+    "niveau_province_absent": 92,
+    "niveau_province_absent_hors_2014": 32,
+    "variation_calculable_avant_masquage": 884,
+    "masquees_2014": 90,
+    "variation_disponible_apres_masquage": 794,
+    "manquantes_modelisation": 149,
+    "observations_modelisation": 807,
+    "imputees_mediane_modelisation": 149
+   },
+   "mais": {
+    "panel": 943,
+    "niveau_province_absent": 119,
+    "niveau_province_absent_hors_2014": 57,
+    "variation_calculable_avant_masquage": 885,
+    "masquees_2014": 90,
+    "variation_disponible_apres_masquage": 795,
+    "manquantes_modelisation": 146,
+    "observations_modelisation": 807,
+    "imputees_mediane_modelisation": 146
+   }
+  },
+  "manquants_modelisation": {
+   "part35_lag1": 46,
+   "var_prix_mil": 150,
+   "var_prix_sorgho": 149,
+   "var_prix_mais": 146
+  },
+  "n_modelisation": 807
+ },
+ "variations_2015": {
+  "mil": {
+   "obs_2015": 90,
+   "niveau_national": 2,
+   "niveau_province": 88,
+   "reference_2014_provinciale": 30,
+   "reference_2014_absente": 58,
+   "variation_manquante": 58
+  },
+  "sorgho": {
+   "obs_2015": 90,
+   "niveau_national": 6,
+   "niveau_province": 84,
+   "reference_2014_provinciale": 30,
+   "reference_2014_absente": 54,
+   "variation_manquante": 54
+  },
+  "mais": {
+   "obs_2015": 90,
+   "niveau_national": 8,
+   "niveau_province": 82,
+   "reference_2014_provinciale": 28,
+   "reference_2014_absente": 54,
+   "variation_manquante": 54
+  }
+ },
+ "fenetres": {
+  "prix_mil": {
+   "mois_observes_fenetre_courante": {
+    "0": 63,
+    "1": 13,
+    "2": 92,
+    "3": 775
+   },
+   "mois_observes_fenetre_reference": {
+    "0": 122,
+    "1": 10,
+    "2": 92,
+    "3": 719
+   }
+  },
+  "prix_sorgho": {
+   "mois_observes_fenetre_courante": {
+    "0": 92,
+    "1": 4,
+    "2": 52,
+    "3": 795
+   },
+   "mois_observes_fenetre_reference": {
+    "0": 150,
+    "1": 2,
+    "2": 52,
+    "3": 739
+   }
+  },
+  "prix_mais": {
+   "mois_observes_fenetre_courante": {
+    "0": 119,
+    "1": 12,
+    "2": 77,
+    "3": 735
+   },
+   "mois_observes_fenetre_reference": {
+    "0": 175,
+    "1": 12,
+    "2": 73,
+    "3": 683
+   }
+  },
+  "pluie_jjas": {
+   "attendu": 12,
+   "saisons": 495,
+   "incompletes": 0,
+   "min": 12,
+   "max": 12
+  },
+  "ndvi_as": {
+   "attendu": 6,
+   "saisons": 495,
+   "incompletes": 0,
+   "min": 6,
+   "max": 6
+  }
+ },
+ "origines": [
+  {
+   "origine": "mars 2021",
+   "ch_statut_courant": "janvier-mai 2021",
+   "prix": "déc. 2020 – févr. 2021 (référence : déc. 2019 – févr. 2020)",
+   "acled": "mars 2020 – févr. 2021 (fenêtre de 3 mois : déc. 2020 – févr. 2021)",
+   "pluie": "juin – septembre 2020 (juin – juillet 2020)",
+   "ndvi": "août – septembre 2020",
+   "cible": "statut de novembre 2021"
+  },
+  {
+   "origine": "novembre 2021",
+   "ch_statut_courant": "septembre-décembre 2021",
+   "prix": "août 2021 – oct. 2021 (référence : août 2020 – oct. 2020)",
+   "acled": "nov. 2020 – oct. 2021 (fenêtre de 3 mois : août 2021 – oct. 2021)",
+   "pluie": "juin – septembre 2021 (juin – juillet 2021)",
+   "ndvi": "août – septembre 2021",
+   "cible": "statut de mars 2022"
+  },
+  {
+   "origine": "mars 2022",
+   "ch_statut_courant": "janvier-mai 2022",
+   "prix": "déc. 2021 – févr. 2022 (référence : déc. 2020 – févr. 2021)",
+   "acled": "mars 2021 – févr. 2022 (fenêtre de 3 mois : déc. 2021 – févr. 2022)",
+   "pluie": "juin – septembre 2021 (juin – juillet 2021)",
+   "ndvi": "août – septembre 2021",
+   "cible": "statut de novembre 2022"
+  },
+  {
+   "origine": "novembre 2022",
+   "ch_statut_courant": "septembre-décembre 2022",
+   "prix": "août 2022 – oct. 2022 (référence : août 2021 – oct. 2021)",
+   "acled": "nov. 2021 – oct. 2022 (fenêtre de 3 mois : août 2022 – oct. 2022)",
+   "pluie": "juin – septembre 2022 (juin – juillet 2022)",
+   "ndvi": "août – septembre 2022",
+   "cible": "statut de mars 2023"
+  },
+  {
+   "origine": "mars 2023",
+   "ch_statut_courant": "janvier-mai 2023",
+   "prix": "déc. 2022 – févr. 2023 (référence : déc. 2021 – févr. 2022)",
+   "acled": "mars 2022 – févr. 2023 (fenêtre de 3 mois : déc. 2022 – févr. 2023)",
+   "pluie": "juin – septembre 2022 (juin – juillet 2022)",
+   "ndvi": "août – septembre 2022",
+   "cible": "statut de novembre 2023"
+  },
+  {
+   "origine": "novembre 2023",
+   "ch_statut_courant": "septembre-décembre 2023",
+   "prix": "août 2023 – oct. 2023 (référence : août 2022 – oct. 2022)",
+   "acled": "nov. 2022 – oct. 2023 (fenêtre de 3 mois : août 2023 – oct. 2023)",
+   "pluie": "juin – septembre 2023 (juin – juillet 2023)",
+   "ndvi": "août – septembre 2023",
+   "cible": "statut de mars 2024"
+  }
+ ]
+}

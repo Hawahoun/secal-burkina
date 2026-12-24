@@ -1,5 +1,18 @@
 # Journal des versions
 
+## 1.4.0 — 2026-12-24
+
+Version correspondant au mémoire après la seconde lecture du directeur de mémoire. Données inchangées ; la forêt aléatoire, la régression logistique et la persistance donnent les mêmes résultats qu'en 1.3.0.
+
+- XGBoost : `scale_pos_weight` recalculé à chaque ajustement, y compris dans les plis internes (`XGBEquilibre`). PR-AUC 0,508 [0,36 ; 0,76] au lieu de 0,479.
+- Horizon : la séparation temporelle exclut de l'apprentissage les observations dont la cible n'est pas encore connue à l'origine (`ordre + h ≤ origine`, h = 2 pour la cible à deux cycles). PR-AUC de la variante à deux cycles : 0,776 au lieu de 0,756.
+- Importance par permutation : un même ordre de lignes est appliqué à toutes les variables d'un bloc (Figure 11).
+- Nouvelle étape DVC `audit` (`reports/audit.json`) : appariement des marchés, sous-zones, effectifs des variables de prix, variations 2015, fenêtres incomplètes, périodes disponibles à chaque origine.
+- `reports/resultats.json` : comparaison forêt/logit (provinces manquées, budgets d'alertes égaux, retrait d'une origine), classes de calibration, coefficients de Platt par origine, IC du gain de Brier, sensibilité de H3 au découpage de la zone et à la pondération par province, contrôle d'additivité de SHAP, XGBoost face à la projection du CH.
+- Figure 9 : écarts XGBoost vs persistance et vs projection du CH ; Figure 10 : axe « contribution au score brut de la forêt ».
+- API : signale les champs imputés, ne produit pas d'alerte d'entrée pour une province déjà en crise et refuse la prévision (HTTP 422) si la part en phase 3-5 du cycle courant manque.
+- `docs/INVENTAIRE_DONNEES.md` (identifiants HDX, MD5, accès) et `reports/pytest.txt` (30 tests réussis).
+
 ## 1.3.0 — 2026-12-12
 
 Version correspondant au mémoire après les observations du directeur de mémoire. Données, modèles et métriques inchangés.

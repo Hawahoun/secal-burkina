@@ -1,0 +1,34 @@
+..............................                                           [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_api.py::test_sante
+PASSED tests/test_api.py::test_prevoir_valeurs_partielles
+PASSED tests/test_api.py::test_risque_croissant_avec_la_part35
+PASSED tests/test_api.py::test_validation_entree
+PASSED tests/test_api.py::test_champs_imputes_signales
+PASSED tests/test_api.py::test_province_deja_en_crise
+PASSED tests/test_api.py::test_cycle_courant_manquant
+PASSED tests/test_api.py::test_provinces
+PASSED tests/test_modeling.py::test_echantillon_principal
+PASSED tests/test_modeling.py::test_cible_definie_hors_crise_seulement
+PASSED tests/test_modeling.py::test_cible_egale_crise_du_cycle_suivant
+PASSED tests/test_modeling.py::test_prix_2014_manquants
+PASSED tests/test_modeling.py::test_validation_glissante_sans_fuite
+PASSED tests/test_modeling.py::test_validation_spatiale_disjointe
+PASSED tests/test_modeling.py::test_variables_presentes
+PASSED tests/test_modeling.py::test_seuil_sarlin
+PASSED tests/test_modeling.py::test_platt_monotone
+PASSED tests/test_modeling.py::test_bootstrap_par_province_reproductible
+PASSED tests/test_modeling.py::test_regle_part20_strict_differe
+PASSED tests/test_modeling.py::test_horizon_deux_cycles_sans_fuite
+PASSED tests/test_modeling.py::test_modifier_novembre_2021_ne_change_pas_les_cibles_apprises_en_mars_2021
+PASSED tests/test_modeling.py::test_xgboost_poids_recalcule_a_chaque_ajustement
+PASSED tests/test_modeling.py::test_permutation_par_bloc_conserve_les_couples
+PASSED tests/test_panel.py::test_dimensions
+PASSED tests/test_panel.py::test_cycles_manquants
+PASSED tests/test_panel.py::test_regions_harmonisees
+PASSED tests/test_panel.py::test_part35_bornee
+PASSED tests/test_panel.py::test_regle_20_pourcent_avec_tolerance
+PASSED tests/test_panel.py::test_pas_de_niveau_de_prix_dans_les_variables
+PASSED tests/test_panel.py::test_retards_seulement_si_cycle_consecutif
+30 passed in 2.79s

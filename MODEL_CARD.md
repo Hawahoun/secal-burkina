@@ -1,6 +1,6 @@
 # Fiche du modèle : forêt aléatoire d'alerte précoce (secal-burkina)
 
-*Générée par `dvc repro` (étape evaluate) – version 1.3.0, 2026-12-12.*
+*Générée par `dvc repro` (étape evaluate) – version 1.4.0, 2026-12-23.*
 
 ## Usage prévu
 Classer les provinces du Burkina Faso selon leur risque d'**entrée en crise** (au moins 20 % de la population en
@@ -18,7 +18,7 @@ Fréquence des entrées dans le test : 0.084.
 | --- | --- | --- | --- | --- |
 | Régression logistique | 0.479 [0.33 ; 0.74] | 0.935 | 0.94 | 0.23 |
 | Forêt aléatoire | 0.617 [0.41 ; 0.85] | 0.925 | 0.94 | 0.21 |
-| XGBoost | 0.479 [0.33 ; 0.78] | 0.876 | 0.82 | 0.18 |
+| XGBoost | 0.508 [0.36 ; 0.76] | 0.891 | 0.82 | 0.22 |
 | Persistance (référence) | 0.364 [0.25 ; 0.57] | 0.912 | 1.00 | 0.09 |
 
 ## Modèle déployé
