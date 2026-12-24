@@ -26,6 +26,22 @@ stages:
       - data/processed/panel.csv
       - data/processed/zone_insecurite.csv
 
+  audit:
+    cmd: python -m secal.audit
+    deps:
+      - data/raw
+      - data/interim
+      - data/processed/panel.csv
+      - src/secal/audit.py
+    params:
+      - donnees
+      - variables
+      - cible
+      - validation
+    metrics:
+      - reports/audit.json:
+          cache: false
+
   train:
     cmd: python -m secal.train
     deps:
