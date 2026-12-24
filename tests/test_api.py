@@ -39,6 +39,21 @@ def test_validation_entree(client):
     assert client.post("/prevoir", json={"part35": 1.7}).status_code == 422
 
 
+def test_champs_imputes_signales(client):
+    out = client.post("/prevoir", json={"part35": 0.12, "cycle_mars": 1}).json()
+    assert "var_prix_mil" in out["champs_imputes"] and "part35" not in out["champs_imputes"]
+
+
+def test_province_deja_en_crise(client):
+    out = client.post("/prevoir", json={"part35": 0.25, "cycle_mars": 1}).json()
+    assert out["deja_en_crise"] is True and out["alerte"] is None and out["score"] is None
+
+
+def test_cycle_courant_manquant(client):
+    r = client.post("/prevoir", json={"cycle_mars": 1, "violence_evenements_12m": 10})
+    assert r.status_code == 422 and "suspendue" in r.json()["detail"]
+
+
 def test_provinces(client):
     r = client.get("/provinces")
     assert r.status_code == 200 and len(r.json()) > 0

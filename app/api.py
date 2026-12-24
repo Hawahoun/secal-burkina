@@ -12,15 +12,17 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from secal import __version__
-from secal.config import MODELS, REPORTS, features
+from secal.config import MODELS, REPORTS, features, params
 
 app = FastAPI(title="secal-burkina", version=__version__,
               description="Risque d'entrée en crise alimentaire au cycle suivant, par province (Burkina Faso).")
 
 
 class Variables(BaseModel):
-    """Variables d'une province au cycle courant. Les valeurs absentes sont imputées par la médiane d'entraînement."""
-    part35: float = Field(..., ge=0, le=1, description="Part de la population en phase 3-5 au cycle courant")
+    """Variables d'une province au cycle courant. Les valeurs absentes sont imputées par la médiane d'entraînement
+    et listées dans la réponse (champ champs_imputes). La part courante en phase 3-5 est obligatoire : sans cycle
+    courant du CH, la prévision est suspendue."""
+    part35: float | None = Field(None, ge=0, le=1, description="Part de la population en phase 3-5 au cycle courant")
     part35_lag1: float | None = Field(None, ge=0, le=1)
     pluie_anomalie_jjas: float | None = Field(None, ge=0)
     pluie_anomalie_jj: float | None = Field(None, ge=0)
@@ -44,15 +46,29 @@ def modele() -> dict:
     return joblib.load(MODELS / "rf.joblib")
 
 
+class HorsChamp(Exception):
+    pass
+
+
 def prevoir(v: dict) -> dict:
+    """Prévision pour une province hors crise. Lève HorsChamp si le statut courant manque."""
     m = modele()
+    if v.get("part35") is None:
+        raise HorsChamp("Part courante en phase 3-5 absente : sans cycle courant du CH, la prévision est suspendue.")
+    c = params()["cible"]
+    imputes = [f for f in m["features"] if v.get(f) is None]
+    if v["part35"] >= c["seuil_part35"] - c["tolerance"]:
+        # Le modèle n'a été entraîné que sur des provinces hors crise : l'entrée en crise n'a pas de sens ici.
+        return {"deja_en_crise": True, "score": None, "seuil_score": round(m["tau"], 4), "alerte": None,
+                "probabilite_recalibree": None, "champs_imputes": imputes,
+                "message": "Province déjà en crise au cycle courant (part ≥ 20 %) : hors du champ du modèle."}
     x = np.array([[np.nan if v.get(f) is None else v[f] for f in m["features"]]], float)
     score = float(m["est"].predict_proba(x)[:, 1][0])
     proba = float(m["platt"].transform(np.array([score]))[0])
     # Le seuil d'alerte s'applique au score brut de la forêt aléatoire, pas à la probabilité recalibrée :
     # les deux grandeurs sont renvoyées sous des noms distincts pour éviter toute confusion.
-    return {"score": round(score, 4), "seuil_score": round(m["tau"], 4), "alerte": bool(score >= m["tau"]),
-            "probabilite_recalibree": round(proba, 4)}
+    return {"deja_en_crise": False, "score": round(score, 4), "seuil_score": round(m["tau"], 4),
+            "alerte": bool(score >= m["tau"]), "probabilite_recalibree": round(proba, 4), "champs_imputes": imputes}
 
 
 @app.get("/sante")
@@ -67,8 +83,12 @@ def sante():
 
 @app.post("/prevoir")
 def route_prevoir(v: Variables):
-    """Score brut, seuil d'alerte (sur le score), alerte, et probabilité recalibrée (Platt) à communiquer."""
-    return prevoir(v.model_dump())
+    """Score brut, seuil d'alerte (sur le score), alerte, probabilité recalibrée (Platt) et champs imputés.
+    Province déjà en crise : deja_en_crise = true, sans score. Statut courant absent : erreur 422."""
+    try:
+        return prevoir(v.model_dump())
+    except HorsChamp as e:
+        raise HTTPException(422, str(e))
 
 
 @app.get("/provinces")
