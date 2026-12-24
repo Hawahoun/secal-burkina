@@ -35,17 +35,24 @@ def jsonable(o):
     return str(o)
 
 
+def permuter_bloc(Xt: np.ndarray, cols_idx: list[int], ordre: np.ndarray) -> np.ndarray:
+    """Applique un même ordre de lignes à toutes les colonnes du bloc : les profils internes du bloc
+    (par exemple les violences sur 3 et 12 mois d'une même province) restent cohérents."""
+    out = Xt.copy()
+    out[:, cols_idx] = Xt[ordre][:, cols_idx]
+    return out
+
+
 def perm_imp(r: dict, cols_idx: list[int], n: int, seed: int) -> tuple[float, float]:
-    """Importance par permutation d'un bloc, hors échantillon, avec le modèle de chaque origine."""
+    """Importance par permutation d'un bloc, hors échantillon, avec le modèle de chaque origine.
+    Un seul ordre de lignes est tiré par bloc, origine et répétition, puis appliqué à toutes les colonnes du bloc."""
     rng = np.random.default_rng(seed)
     base = average_precision_score(r["y"], r["p"])
     X, losses = r["X"], []
     for _ in range(n):
         pr = np.full(len(X), np.nan)
         for est, te in r["folds"]:
-            Xt = X[te].copy()
-            for c in cols_idx:
-                Xt[:, c] = rng.permutation(Xt[:, c])
+            Xt = permuter_bloc(X[te], cols_idx, rng.permutation(len(te)))
             pr[te] = est.predict_proba(Xt)[:, 1]
         losses.append(base - average_precision_score(r["y"], pr[r["keep"]]))
     return float(np.mean(losses)), float(np.std(losses))
@@ -62,10 +69,12 @@ def main() -> None:
     p = preparer(P)
     zone = pd.read_csv(PROCESSED / "zone_insecurite.csv")
     p["zone"] = p.province.map(dict(zip(zone.province, zone.zone)))
-    s = p[p.entree_suivant.notna()].reset_index(drop=True)
+    TGT = P["cible"]["nom"]
+    R["cible"] = TGT
+    s = p[p[TGT].notna()].reset_index(drop=True)
 
     # ---------- 1. Panel ----------
-    y = s.entree_suivant
+    y = s[TGT]
     test = (s.annee > fin_fixe) & (s.annee <= fin_test)
     pp = p.sort_values(["province", "ordre"])
     nxt = pp.groupby("province").crise_ref.shift(-1)
@@ -123,6 +132,52 @@ def main() -> None:
         T10[lab]["ci_diff"], T10[lab]["pos"] = ci(b2["rf"] - b2["pe"]), float(((b2["rf"] - b2["pe"]) > 0).mean())
     R["T10"] = T10
 
+    # Comparaison forêt / régression logistique : entrées manquées, quotas d'alertes identiques par cycle,
+    # et écarts de précision moyenne en retirant successivement chaque origine.
+    org = (rows.annee.astype(str) + " " + rows.cycle).values
+    al = {m: runs[m]["p"] >= runs[m]["tau"] for m in ["rf", "logit", "xgb"]}
+    manq = {m: rows.loc[(yt == 1) & ~al[m], ["annee", "cycle", "province"]].to_dict("records") for m in al}
+
+    def top_cycle(score, quota):
+        sel = np.zeros(len(score), bool)
+        for o in np.unique(org):
+            ix = np.where(org == o)[0]
+            k = int(quota[o])
+            sel[ix[np.argsort(-score[ix], kind="stable")[:k]]] = True
+        return sel
+    quotas = {}
+    for ref in ["rf", "logit"]:
+        q = {o: int(al[ref][org == o].sum()) for o in np.unique(org)}
+        quotas[ref] = dict(quota=q, total=int(sum(q.values())),
+                           det={m: int((top_cycle(runs[m]["p"], q) & (yt == 1)).sum()) for m in ["rf", "logit", "xgb"]}
+                           | {"Persistance": int((top_cycle(pers, q) & (yt == 1)).sum())})
+    loo = {}
+    for o in np.unique(org):
+        k = org != o
+        loo[o] = dict(n=int(k.sum()), e=int(yt[k].sum()), retire_e=int(yt[~k].sum()),
+                      rf=average_precision_score(yt[k], sc["rf"][k]), logit=average_precision_score(yt[k], sc["logit"][k]),
+                      pers=average_precision_score(yt[k], pers[k]))
+        loo[o]["rf_logit"], loo[o]["rf_pers"] = loo[o]["rf"] - loo[o]["logit"], loo[o]["rf"] - loo[o]["pers"]
+    par_origine = {o: dict(n=int((org == o).sum()), e=int(yt[org == o].sum()),
+                           alertes={m: int(al[m][org == o].sum()) for m in al},
+                           seuil_rf=float(runs["rf"]["tau"][org == o][0])) for o in np.unique(org)}
+    R["comparaison_rf_logit"] = dict(manquees=manq, quotas=quotas, sans_origine=loo, par_origine=par_origine)
+
+    # Calibration : classes d'effectifs égaux, coefficients de Platt par origine, incertitude du gain de Brier.
+    pc = runs["rf"]["p_cal"]
+    cls = pd.qcut(pd.Series(pc).rank(method="first"), 5, labels=False).values
+    R["calibration"] = dict(
+        classes=[dict(classe=int(c + 1), n=int((cls == c).sum()), entrees=int(yt[cls == c].sum()),
+                      p_min=float(pc[cls == c].min()), p_max=float(pc[cls == c].max()),
+                      p_moy=float(pc[cls == c].mean()), p_brut_moy=float(runs["rf"]["p"][cls == c].mean()),
+                      freq=float(yt[cls == c].mean())) for c in range(5)],
+        platt=runs["rf"]["platt"])
+    bb_ = boot(yt, {"brut": runs["rf"]["p"], "cal": pc}, gt, fn=brier_score_loss)
+    R["calibration"]["brier"] = dict(brut=float(brier_score_loss(yt, runs["rf"]["p"])), cal=float(brier_score_loss(yt, pc)),
+                                     gain_ci=ci(bb_["brut"] - bb_["cal"]), gain_pos=float(((bb_["brut"] - bb_["cal"]) > 0).mean()),
+                                     tirages=int(len(bb_["brut"])))
+    R["params_xgb_glissante"] = runs["xgb"]["params"]
+
     # ---------- 3. Projection du CH (cycles de mars) ----------
     proj = pd.read_csv(INTERIM / "ch_projection.csv")
     soud = pd.read_csv(INTERIM / "ch_soudure.csv")
@@ -130,7 +185,7 @@ def main() -> None:
     rm = rows.merge(proj, on=["annee", "province"], how="left")
     mm = (rm.cycle == "mars").values & rm.part_proj.notna().values
     ym = yt[mm]
-    scm = {"proj": rm.part_proj.values[mm], "rf": runs["rf"]["p"][mm], "pers": pers[mm]}
+    scm = {"proj": rm.part_proj.values[mm], "rf": runs["rf"]["p"][mm], "xgb": runs["xgb"]["p"][mm], "pers": pers[mm]}
     bm = boot(ym, scm, gt[mm])
     T9 = {k: dict(ap=average_precision_score(ym, val), auc=roc_auc_score(ym, val), ci=ci(bm[k])) for k, val in scm.items()}
     tol, seuil = P["cible"]["tolerance"], P["cible"]["seuil_part35"]
@@ -157,6 +212,10 @@ def main() -> None:
     T9["d_rf_proj"] = dict(est=T9["rf"]["ap"] - T9["proj"]["ap"], ci=ci(bm["rf"] - bm["proj"]),
                            pos=float(((bm["rf"] - bm["proj"]) > 0).mean()))
     T9["d_pers_proj"] = dict(est=T9["pers"]["ap"] - T9["proj"]["ap"], ci=ci(bm["pers"] - bm["proj"]))
+    T9["d_xgb_proj"] = dict(est=T9["xgb"]["ap"] - T9["proj"]["ap"], ci=ci(bm["xgb"] - bm["proj"]),
+                            pos=float(((bm["xgb"] - bm["proj"]) > 0).mean()))
+    alx = scm["xgb"] >= runs["xgb"]["tau"][mm]
+    T9["xgb"].update(det=int((alx & (ym == 1)).sum()), alerts=int(alx.sum()))
     R["T9"] = T9
     if len(soud):
         an = soud.annee.iloc[0]
@@ -220,6 +279,13 @@ def main() -> None:
     sv = ex.shap_values(Xp)
     sv = sv[:, :, 1] if sv.ndim == 3 else sv[1]
     R["shap_base"] = float(np.ravel(ex.expected_value)[1])
+    brut = rf.predict_proba(X)[:, 1]
+    rec = R["shap_base"] + sv.sum(1)
+    i0 = int(np.argmax(brut))
+    R["shap_verification"] = dict(ecart_max=float(np.abs(rec - brut).max()), exemple=dict(
+        province=str(s.province.iloc[i0]), annee=int(s.annee.iloc[i0]), cycle=str(s.cycle.iloc[i0]),
+        base=R["shap_base"], somme_contributions=float(sv[i0].sum()), score_reconstruit=float(rec[i0]),
+        score_brut=float(brut[i0])))
     R["shap_imp"] = pd.Series(np.abs(sv).mean(0), index=FEATS).sort_values(ascending=False).to_dict()
     bidx = {"État de départ": [fi[c] for c in ETAT + cyc], "Climat": [fi[c] for c in CLIM],
             "Marchés": [fi[c] for c in MKT], "Sécurité": [fi[c] for c in SEC]}
@@ -242,7 +308,40 @@ def main() -> None:
         if z.all() or (~z).all():
             continue
         d.append(sh[z].mean() - sh[~z].mean())
-    H3.update(diff=H3["zone"] - H3["hors"], ci=ci(np.array(d)), pos=float((np.array(d) > 0).mean()))
+    H3.update(diff=H3["zone"] - H3["hors"], ci=ci(np.array(d)), pos=float((np.array(d) > 0).mean()), tirages=len(d))
+
+    def h3_variante(zt_, B=P["validation"]["bootstrap"]):
+        """Écart de part du bloc sécurité zone − hors zone, pondéré par observation et par province."""
+        sh = share["Sécurité"].values
+        prov = pd.DataFrame({"g": G, "z": zt_, "sh": sh}).groupby("g").agg(z=("z", "first"), sh=("sh", "mean"))
+        rng_ = np.random.default_rng(seed)
+        do, dp = [], []
+        for _ in range(B):
+            gs = rng_.choice(ids, len(ids), replace=True)
+            sel = np.concatenate([gidx[g] for g in gs])
+            z, x = zt_[sel], sh[sel]
+            pz = prov.loc[gs]
+            if z.all() or (~z).all():
+                continue
+            do.append(x[z].mean() - x[~z].mean())
+            dp.append(pz.sh[pz.z].mean() - pz.sh[~pz.z].mean())
+        return dict(n_prov_zone=int(prov.z.sum()), n_obs_zone=int(zt_.sum()),
+                    obs=dict(diff=float(sh[zt_].mean() - sh[~zt_].mean()), ci=ci(np.array(do)), pos=float((np.array(do) > 0).mean())),
+                    prov=dict(zone=float(prov.sh[prov.z].mean()), hors=float(prov.sh[~prov.z].mean()),
+                              diff=float(prov.sh[prov.z].mean() - prov.sh[~prov.z].mean()), ci=ci(np.array(dp)),
+                              pos=float((np.array(dp) > 0).mean())), tirages=len(do))
+    ac = pd.read_csv(INTERIM / "acled_mensuel.csv")
+    viol = ac[ac.source == "violence"]
+
+    def zone_def(a, b, q):
+        e = viol[(viol.t >= a * 12) & (viol.t < (b + 1) * 12)].groupby("province").evenements.sum()
+        e = e.reindex(np.unique(G)).fillna(0)
+        cut = e.quantile(q)
+        return {pv: bool(val > cut) for pv, val in e.items()}
+    variantes_zone = {"mediane_2018_2020": zone_def(2018, 2020, .5), "tercile_sup_2018_2020": zone_def(2018, 2020, 2 / 3),
+                      "mediane_2016_2018": zone_def(2016, 2018, .5), "mediane_2019_2023": zone_def(2019, 2023, .5)}
+    H3["sensibilite"] = {k: h3_variante(np.array([zz[g] for g in G])) for k, zz in variantes_zone.items()}
+    H3["sensibilite"]["anciennes_regions"] = h3_variante(s.region.isin(P["interpretation"]["ancienne_zone"]).values)
     H3["groupes"] = {f"{zl}|{per}": dict(n=int(((zt == zv) & (s.periode.values == per)).sum()),
                                          share=share[(zt == zv) & (s.periode.values == per)].mean().to_dict(),
                                          signed=signed[(zt == zv) & (s.periode.values == per)].mean().to_dict())

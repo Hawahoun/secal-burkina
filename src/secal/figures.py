@@ -239,9 +239,11 @@ def main() -> None:
              ("H2a – Forêt aléatoire vs régression logistique", H2["rf_logit"]["est"], H2["rf_logit"]["ci"]),
              ("H2a – XGBoost vs régression logistique", H2["xgb_logit"]["est"], H2["xgb_logit"]["ci"]),
              ("H2b – Forêt aléatoire vs persistance", H2["rf_pers"]["est"], H2["rf_pers"]["ci"]),
+             ("H2b – XGBoost vs persistance", H2["xgb_pers"]["est"], H2["xgb_pers"]["ci"]),
              ("H2b – Forêt aléatoire vs projection du CH (cycles de mars)", T9["d_rf_proj"]["est"], T9["d_rf_proj"]["ci"]),
+             ("H2b – XGBoost vs projection du CH (cycles de mars)", T9["d_xgb_proj"]["est"], T9["d_xgb_proj"]["ci"]),
              ("H2b – Persistance vs projection du CH (cycles de mars)", T9["d_pers_proj"]["est"], T9["d_pers_proj"]["ci"])]
-    fig, ax = plt.subplots(figsize=(7.5, 3))
+    fig, ax = plt.subplots(figsize=(7.5, 3.5))
     for i, (lb, e, (a, b)) in enumerate(rows_[::-1]):
         col = "#c0392b" if (a > 0 or b < 0) else "#999"
         ax.plot([a, b], [i, i], c=col, lw=2)
@@ -263,19 +265,19 @@ def main() -> None:
     def blk(f):
         return ("État de départ" if f in v["etat"] else "Climat" if f in v["climat"] else
                 "Marchés" if f in v["marches"] else "Sécurité" if f in v["securite"] else "Cycle")
-    fig = plt.figure(figsize=(9, 3.8))
-    ax1 = fig.add_axes([0.24, 0.1, 0.22, 0.85])
+    fig = plt.figure(figsize=(9, 4.4))
+    ax1 = fig.add_axes([0.25, 0.12, 0.21, 0.84])
     ax1.barh([LAB.get(f, f) for f in imp.index], imp.values, color=[COL[blk(f)] for f in imp.index])
-    ax1.tick_params(labelsize=6.5)
-    ax1.set_xlabel("Moyenne de |SHAP|")
-    ax2 = fig.add_axes([0.70, 0.1, 0.25, 0.85])
+    ax1.tick_params(labelsize=8)
+    ax1.set_xlabel("Moyenne de |contribution|", fontsize=8.5)
+    ax2 = fig.add_axes([0.71, 0.12, 0.24, 0.84])
     plt.sca(ax2)
     top = imp.index[::-1][:8]
     ii = [feats.index(f) for f in top]
     shap.summary_plot(sv[:, ii], Xp[:, ii], feature_names=[LAB.get(f, f) for f in top], show=False, plot_size=None,
                       color_bar=False)
-    ax2.tick_params(labelsize=6.5)
-    ax2.set_xlabel("Valeur SHAP (probabilité)", fontsize=8)
+    ax2.tick_params(labelsize=8)
+    ax2.set_xlabel("Contribution au score brut de la forêt", fontsize=8.5)
     cax = fig.add_axes([0.965, 0.25, 0.008, 0.55])
     cb = fig.colorbar(plt.cm.ScalarMappable(cmap=shap.plots.colors.red_blue), cax=cax, ticks=[0, 1])
     cb.ax.set_yticklabels(["Faible", "Élevée"], fontsize=6.5)
@@ -290,7 +292,7 @@ def main() -> None:
     fig, ax = plt.subplots(figsize=(4.4, 2))
     ax.barh(ks, [PI[k][0] for k in ks], xerr=[PI[k][1] for k in ks], color=[COL[k] for k in ks])
     ax.axvline(0, c="k", lw=.7)
-    ax.set_xlabel("Baisse de PR-AUC lorsque le bloc est permuté")
+    ax.set_xlabel("Baisse de PR-AUC (bloc permuté d’un seul tenant)")
     fig.savefig(FIGURES / "fig11_permutation.png")
     plt.close()
 
